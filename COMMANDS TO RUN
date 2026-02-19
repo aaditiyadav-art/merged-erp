@@ -1,0 +1,6 @@
+
+git clone https://github.com/aaditiyadav-art/merged-erp.git
+cd merged-erp
+pip install -r requirements.txt
+python init_db.py
+python run.py
