@@ -1,0 +1,480 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Purchase Order - Nandu Aqua ERP{% endblock %}
+
+{% block extra_css %}
+<style>
+    .step-indicator {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 30px;
+    }
+    
+    .step {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .step-number {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: white;
+    }
+    
+    .step-number.active {
+        background: #0288d1;
+    }
+    
+    .step-number.inactive {
+        background: #b0bec5;
+    }
+    
+    .step-line {
+        width: 80px;
+        height: 3px;
+        background: #b0bec5;
+        margin: 0 10px;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+    
+    .form-row-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+    
+    .vendor-details {
+        background: #f5f5f5;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 15px;
+    }
+    
+    .vendor-details h4 {
+        color: #0277bd;
+        margin-bottom: 15px;
+    }
+    
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+    }
+    
+    .detail-item {
+        padding: 10px;
+        background: white;
+        border-radius: 5px;
+        border-left: 3px solid #0288d1;
+    }
+    
+    .detail-item label {
+        font-size: 11px;
+        color: #78909c;
+        text-transform: uppercase;
+    }
+    
+    .detail-item p {
+        font-size: 14px;
+        color: #37474f;
+        font-weight: 500;
+        margin-top: 5px;
+    }
+    
+    .po-type-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .po-type-card {
+        padding: 20px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+    
+    .po-type-card:hover {
+        border-color: #0288d1;
+        background: #e3f2fd;
+    }
+    
+    .po-type-card.selected {
+        border-color: #0288d1;
+        background: #e3f2fd;
+        box-shadow: 0 4px 12px rgba(2, 136, 209, 0.3);
+    }
+    
+    .po-type-card input {
+        display: none;
+    }
+    
+    .po-type-card .icon {
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+    
+    .po-type-card h4 {
+        color: #0277bd;
+        margin-bottom: 5px;
+    }
+    
+    .po-type-card p {
+        font-size: 12px;
+        color: #78909c;
+    }
+    
+    .hidden {
+        display: none;
+    }
+    
+    @media (max-width: 768px) {
+        .po-type-cards {
+            grid-template-columns: 1fr;
+        }
+        .form-row-3 {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="step-indicator">
+    <div class="step">
+        <div class="step-number active">1</div>
+        <span>Header & Vendor</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+        <div class="step-number inactive">2</div>
+        <span>Line Items & Pricing</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+        <div class="step-number inactive">3</div>
+        <span>Review & Submit</span>
+    </div>
+</div>
+
+<form id="poHeaderForm" method="POST" action="/po/transaction">
+    <!-- PO Type Selection -->
+    <div class="card">
+        <div class="card-header">
+            <h2>📋 Step 1: Select PO Type</h2>
+        </div>
+        
+        <div class="po-type-cards">
+            <label class="po-type-card selected" onclick="selectPOType('standard')">
+                <input type="radio" name="po_type" value="standard" checked>
+                <div class="icon">📦</div>
+                <h4>Standard PO</h4>
+                <p>Regular procurement of materials and goods</p>
+            </label>
+            
+            <label class="po-type-card" onclick="selectPOType('subcontracting')">
+                <input type="radio" name="po_type" value="subcontracting">
+                <div class="icon">🏭</div>
+                <h4>Subcontracting PO</h4>
+                <p>Outsourced manufacturing or processing</p>
+            </label>
+            
+            <label class="po-type-card" onclick="selectPOType('service')">
+                <input type="radio" name="po_type" value="service">
+                <div class="icon">🔧</div>
+                <h4>Service PO</h4>
+                <p>Services like maintenance, consulting</p>
+            </label>
+        </div>
+    </div>
+    
+    <!-- Header Information -->
+    <div class="card">
+        <div class="card-header">
+            <h2>📅 Header Information</h2>
+        </div>
+        
+        <div class="form-row-3">
+            <div class="form-group">
+                <label for="po_date">PO Date *</label>
+                <input type="date" id="po_date" name="po_date" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="delivery_date">Expected Delivery Date *</label>
+                <input type="date" id="delivery_date" name="delivery_date" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="validity_period">Validity Period (Days)</label>
+                <input type="number" id="validity_period" name="validity_period" class="form-control" 
+                       value="30" min="1" max="365">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="ship_to_location">Ship-To Location (Plant/Warehouse) *</label>
+                <select id="ship_to_location" name="ship_to_location" class="form-control" required>
+                    <option value="">-- Select Location --</option>
+                    {% for code, name in ship_to_locations.items() %}
+                    <option value="{{ code }}">{{ code }} - {{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="reference_type">Reference Type</label>
+                <select id="reference_type" name="reference_type" class="form-control">
+                    <option value="">-- None --</option>
+                    <option value="PR">Purchase Requisition</option>
+                    <option value="CONTRACT">Contract</option>
+                    <option value="QUOTATION">Quotation</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="reference_number">Reference Number</label>
+                <input type="text" id="reference_number" name="reference_number" class="form-control" 
+                       placeholder="Enter reference number">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="currency">Currency</label>
+                <select id="currency" name="currency" class="form-control">
+                    <option value="INR" selected>INR - Indian Rupee</option>
+                    <option value="USD">USD - US Dollar</option>
+                    <option value="EUR">EUR - Euro</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="exchange_rate">Exchange Rate</label>
+                <input type="number" id="exchange_rate" name="exchange_rate" class="form-control" 
+                       value="1.00" step="0.01" min="0.01">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Vendor Selection -->
+    <div class="card">
+        <div class="card-header">
+            <h2>🏢 Select Vendor</h2>
+        </div>
+        
+        <div class="form-group">
+            <label for="vendorSelect">Vendor *</label>
+            <select id="vendorSelect" name="vendor_code" class="form-control" required>
+                <option value="">-- Choose a Vendor --</option>
+                {% for vendor in vendors %}
+                <option value="{{ vendor.vendor_code }}">{{ vendor.vendor_code }} - {{ vendor.vendor_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <input type="hidden" name="vendor_name" id="hiddenVendorName">
+        
+        <div id="vendorDetails" class="vendor-details hidden">
+            <h4>📍 Vendor Details</h4>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <label>Vendor Name</label>
+                    <p id="vName">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Vendor Code</label>
+                    <p id="vCode">-</p>
+                </div>
+                <div class="detail-item" style="grid-column: span 2;">
+                    <label>Corporate Address (Billing)</label>
+                    <p id="vCorporateAddress">-</p>
+                </div>
+                <div class="detail-item" style="grid-column: span 2;">
+                    <label>Shipment Address (Delivery)</label>
+                    <p id="vShipmentAddress">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Payment Terms</label>
+                    <p id="vPaymentTerms">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Currency</label>
+                    <p id="vCurrency">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>GSTIN</label>
+                    <p id="vGstin">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Plant/Warehouse</label>
+                    <p id="vPlant">-</p>
+                </div>
+                <div class="detail-item">
+                    <label>Purchasing Group</label>
+                    <p id="vPurchasingGroup">-</p>
+                </div>
+            </div>
+            
+            <!-- Shipment Address Override -->
+            <div style="margin-top: 20px; padding: 15px; background: #fff3e0; border-radius: 6px; border-left: 4px solid #ff9800;">
+                <h5 style="color: #e65100; margin-bottom: 10px;">📦 Shipment Address Override (Optional)</h5>
+                <p style="font-size: 12px; color: #78909c; margin-bottom: 10px;">
+                    By default, goods will be shipped from the vendor's shipment address. Override if needed.
+                </p>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="overrideShipment" onchange="toggleShipmentOverride()">
+                        Use custom shipment address
+                    </label>
+                </div>
+                <div id="customShipmentFields" class="hidden" style="margin-top: 10px;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customStreet">Street</label>
+                            <input type="text" id="customStreet" name="custom_shipment_street" class="form-control" placeholder="Street address">
+                        </div>
+                        <div class="form-group">
+                            <label for="customCity">City</label>
+                            <input type="text" id="customCity" name="custom_shipment_city" class="form-control" placeholder="City">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customState">State</label>
+                            <input type="text" id="customState" name="custom_shipment_state" class="form-control" placeholder="State">
+                        </div>
+                        <div class="form-group">
+                            <label for="customPostal">Postal Code</label>
+                            <input type="text" id="customPostal" name="custom_shipment_postal" class="form-control" placeholder="Postal code">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Remarks -->
+    <div class="card">
+        <div class="card-header">
+            <h2>📝 Additional Information</h2>
+        </div>
+        
+        <div class="form-group">
+            <label for="remarks">Remarks / Special Instructions</label>
+            <textarea id="remarks" name="remarks" class="form-control" rows="3" 
+                      placeholder="Any special instructions or notes for this PO..."></textarea>
+        </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 20px;">
+        <button type="submit" class="btn btn-primary" id="proceedBtn" disabled>
+            Proceed to Line Items →
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Set default dates
+    const today = new Date().toISOString().split('T')[0];
+    const deliveryDate = new Date();
+    deliveryDate.setDate(deliveryDate.getDate() + 7);
+    
+    document.getElementById('po_date').value = today;
+    document.getElementById('delivery_date').value = deliveryDate.toISOString().split('T')[0];
+    document.getElementById('delivery_date').min = today;
+    
+    // PO Type Selection
+    function selectPOType(type) {
+        document.querySelectorAll('.po-type-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        event.currentTarget.classList.add('selected');
+    }
+    
+    // Vendor Selection
+    const vendorSelect = document.getElementById('vendorSelect');
+    const vendorDetails = document.getElementById('vendorDetails');
+    const proceedBtn = document.getElementById('proceedBtn');
+    
+    vendorSelect.addEventListener('change', async function() {
+        const vendorCode = this.value;
+        
+        if (!vendorCode) {
+            vendorDetails.classList.add('hidden');
+            proceedBtn.disabled = true;
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/api/vendor/${vendorCode}`);
+            const data = await response.json();
+            
+            if (data.error) {
+                alert('Vendor not found!');
+                return;
+            }
+            
+            const vendor = data.vendor_master;
+            const corpAddr = vendor.corporate_address || vendor.address || {};
+            const shipAddr = vendor.shipment_address || vendor.address || {};
+            
+            // Update vendor details
+            document.getElementById('vName').textContent = vendor.vendor_name;
+            document.getElementById('vCode').textContent = vendor.vendor_code;
+            
+            // Corporate Address
+            document.getElementById('vCorporateAddress').textContent = 
+                `${corpAddr.street || ''}, ${corpAddr.city || ''}, ${corpAddr.state || ''} - ${corpAddr.postal_code || ''}, ${corpAddr.country || ''}`;
+            
+            // Shipment Address
+            document.getElementById('vShipmentAddress').textContent = 
+                `${shipAddr.street || ''}, ${shipAddr.city || ''}, ${shipAddr.state || ''} - ${shipAddr.postal_code || ''}, ${shipAddr.country || ''}`;
+            
+            document.getElementById('vPaymentTerms').textContent = vendor.payment_terms;
+            document.getElementById('vCurrency').textContent = vendor.currency;
+            document.getElementById('vGstin').textContent = vendor.tax_registration.gstin;
+            document.getElementById('vPlant').textContent = vendor.plant_warehouse;
+            document.getElementById('vPurchasingGroup').textContent = vendor.purchasing_group;
+            
+            // Set hidden vendor name
+            document.getElementById('hiddenVendorName').value = vendor.vendor_name;
+            
+            vendorDetails.classList.remove('hidden');
+            proceedBtn.disabled = false;
+            
+        } catch (error) {
+            console.error('Error fetching vendor:', error);
+            alert('Error loading vendor details');
+        }
+    });
+    
+    // Toggle custom shipment address fields
+    function toggleShipmentOverride() {
+        const checkbox = document.getElementById('overrideShipment');
+        const customFields = document.getElementById('customShipmentFields');
+        if (checkbox.checked) {
+            customFields.classList.remove('hidden');
+        } else {
+            customFields.classList.add('hidden');
+        }
+    }
+</script>
+{% endblock %}

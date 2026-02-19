@@ -1,0 +1,88 @@
+{
+  "vendor_master": {
+    "vendor_name": "PackWell Packaging Industries",
+    "vendor_code": "V005",
+    "corporate_address": {
+      "street": "Plot 15, Hitech City, Madhapur",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "postal_code": "500081",
+      "country": "India"
+    },
+    "shipment_address": {
+      "street": "Shed No. 7, Jeedimetla Industrial Area",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "postal_code": "500055",
+      "country": "India"
+    },
+    "payment_terms": "Net 30",
+    "currency": "INR",
+    "tax_registration": {
+      "gstin": "36AABPW7890E5Z3",
+      "pan": "AABPW7890E"
+    },
+    "company_code": "NANDU01",
+    "plant_warehouse": "WH-HYD-001",
+    "purchasing_group": "PG-PKG",
+    "buyer": "Sunita Reddy"
+  },
+  "items": [
+    {
+      "item_code": "PKG-SHRINK-12",
+      "description": "Shrink Wrap Film 12-Pack (500ml Bottles)",
+      "unit_of_measurement": "ROLL",
+      "standard_cost": 1450.00,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "PKG-SHRINK-6",
+      "description": "Shrink Wrap Film 6-Pack (1L Bottles)",
+      "unit_of_measurement": "ROLL",
+      "standard_cost": 1200.00,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "PKG-CRATE-12",
+      "description": "Plastic Crate 12-Bottle Capacity",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 185.00,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "PKG-CRATE-24",
+      "description": "Plastic Crate 24-Bottle Capacity",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 275.00,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "PKG-CARTON-12",
+      "description": "Corrugated Carton Box 12-Pack",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 35.00,
+      "tax_category": "GST-12",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "PKG-PALLET",
+      "description": "Wooden Pallet 1200x1000mm",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 650.00,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "PKG-STRETCH",
+      "description": "Stretch Wrap Film 500mm x 300m",
+      "unit_of_measurement": "ROLL",
+      "standard_cost": 420.00,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    }
+  ]
+}

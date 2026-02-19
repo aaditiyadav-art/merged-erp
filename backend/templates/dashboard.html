@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - ERP Purchase Order System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Purchase Order Management System</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-2 mb-3">
+        <div class="stat-card">
+            <div class="stat-label">Total POs</div>
+            <div class="stat-value">{{ stats.total_pos }}</div>
+        </div>
+    </div>
+    <div class="col-md-2 mb-3">
+        <div class="stat-card">
+            <div class="stat-label">Total Vendors</div>
+            <div class="stat-value">{{ stats.total_vendors }}</div>
+        </div>
+    </div>
+    <div class="col-md-2 mb-3">
+        <div class="stat-card">
+            <div class="stat-label">Approved POs</div>
+            <div class="stat-value">{{ stats.approved_pos }}</div>
+        </div>
+    </div>
+    <div class="col-md-2 mb-3">
+        <div class="stat-card">
+            <div class="stat-label">Pending Approvals</div>
+            <div class="stat-value">{{ stats.pending_approvals }}</div>
+        </div>
+    </div>
+    <div class="col-md-2 mb-3">
+        <div class="stat-card">
+            <div class="stat-label">Submitted POs</div>
+            <div class="stat-value">{{ stats.submitted_pos }}</div>
+        </div>
+    </div>
+    <div class="col-md-2 mb-3">
+        <div class="stat-card">
+            <div class="stat-label">Active Vendors</div>
+            <div class="stat-value">{{ stats.active_vendors }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">Quick Actions</div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="/purchase-orders/create" class="btn btn-primary btn-lg">
+                        <i class="bi bi-plus"></i> Create Purchase Order
+                    </a>
+                    <a href="/vendors/create" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-plus"></i> Add Vendor
+                    </a>
+                    <a href="/purchase-orders" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-list"></i> View All POs
+                    </a>
+                    <a href="/vendors" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-list"></i> View All Vendors
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">Recent Purchase Orders</div>
+            <div class="card-body">
+                {% if recent_pos %}
+                    <div class="list-group list-group-flush">
+                        {% for po in recent_pos %}
+                            <a href="/purchase-orders/{{ po.po_id }}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ po.po_number }}</h6>
+                                    <span class="status-badge status-{{ po.approval_status | lower }}">
+                                        {{ po.approval_status }}
+                                    </span>
+                                </div>
+                                <p class="mb-1 text-muted">
+                                    {% for vendor in vendors %}
+                                        {% if vendor.vendor_id == po.vendor_id %}
+                                            {{ vendor.vendor_name }}
+                                        {% endif %}
+                                    {% endfor %}
+                                </p>
+                                <small class="text-muted">${{ "%.2f"|format(po.total_amount) }}</small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No purchase orders yet. <a href="/purchase-orders/create">Create one</a>.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

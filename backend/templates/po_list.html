@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}Purchase Orders - Nandu Aqua ERP{% endblock %}
+
+{% block extra_css %}
+<style>
+    .po-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    
+    .po-table th {
+        background: #0277bd;
+        color: white;
+        padding: 15px 12px;
+        text-align: left;
+        font-weight: 600;
+    }
+    
+    .po-table td {
+        padding: 12px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .po-table tr:hover {
+        background: #f5f5f5;
+    }
+    
+    .po-link {
+        color: #0277bd;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    
+    .po-link:hover {
+        text-decoration: underline;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .status-created {
+        background: #e3f2fd;
+        color: #1565c0;
+    }
+    
+    .status-approved {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+    
+    .status-cancelled {
+        background: #ffebee;
+        color: #c62828;
+    }
+    
+    .amount-cell {
+        text-align: right;
+        font-weight: 600;
+        color: #0277bd;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #78909c;
+    }
+    
+    .empty-state .icon {
+        font-size: 64px;
+        margin-bottom: 20px;
+    }
+    
+    .search-bar {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .search-bar input {
+        flex: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h2>📋 Purchase Orders</h2>
+        <a href="/po/create" class="btn btn-primary">+ Create New PO</a>
+    </div>
+    
+    {% if orders %}
+    <div class="search-bar">
+        <input type="text" id="searchInput" class="form-control" placeholder="Search by PO number, vendor...">
+        <select id="statusFilter" class="form-control" style="width: 150px;">
+            <option value="">All Status</option>
+            <option value="created">Created</option>
+            <option value="approved">Approved</option>
+            <option value="cancelled">Cancelled</option>
+        </select>
+    </div>
+    
+    <table class="po-table" id="poTable">
+        <thead>
+            <tr>
+                <th>PO Number</th>
+                <th>PO Type</th>
+                <th>Vendor</th>
+                <th>PO Date</th>
+                <th>Delivery Date</th>
+                <th>Status</th>
+                <th style="text-align: right;">Amount</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>
+                    <a href="/po/view/{{ order.po_number }}" class="po-link">{{ order.po_number }}</a>
+                </td>
+                <td>{{ order.po_type_description|default('Standard PO') }}</td>
+                <td>
+                    {% if order.vendor %}
+                    <strong>{{ order.vendor.vendor_code|default('N/A') }}</strong><br>
+                    <small style="color: #78909c;">{{ order.vendor.vendor_name|default('Unknown Vendor') }}</small>
+                    {% else %}
+                    <strong>{{ order.vendor_code|default('N/A') }}</strong><br>
+                    <small style="color: #78909c;">{{ order.vendor_name|default('Unknown Vendor') }}</small>
+                    {% endif %}
+                </td>
+                <td>{% if order.header %}{{ order.header.po_date|default('N/A') }}{% else %}{{ order.po_date|default('N/A') }}{% endif %}</td>
+                <td>{% if order.header %}{{ order.header.delivery_date|default('N/A') }}{% else %}{{ order.delivery_date|default('N/A') }}{% endif %}</td>
+                <td>
+                    <span class="status-badge status-{{ order.status|default('created') }}">
+                        {{ order.status|default('CREATED') | upper }}
+                    </span>
+                </td>
+                <td class="amount-cell">₹ {{ "%.2f"|format(order.pricing.grand_total|default(order.grand_total|default(0)) if order.pricing else order.grand_total|default(0)) }}</td>
+                <td>
+                    <a href="/po/view/{{ order.po_number }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">View</a>
+                    <a href="/api/po/{{ order.po_number }}" target="_blank" style="padding: 6px 12px; font-size: 12px;">JSON</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <p style="color: #78909c; margin-top: 20px; text-align: center;">
+        Showing {{ orders | length }} purchase order(s)
+    </p>
+    
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">📭</div>
+        <h3>No Purchase Orders Yet</h3>
+        <p>Create your first purchase order to get started.</p>
+        <a href="/po/create" class="btn btn-primary" style="margin-top: 20px;">+ Create Purchase Order</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Simple search functionality
+    document.getElementById('searchInput').addEventListener('input', filterTable);
+    document.getElementById('statusFilter').addEventListener('change', filterTable);
+    
+    function filterTable() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const statusFilter = document.getElementById('statusFilter').value.toLowerCase();
+        const rows = document.querySelectorAll('#poTable tbody tr');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            const status = row.querySelector('.status-badge').textContent.toLowerCase().trim();
+            
+            const matchesSearch = text.includes(searchTerm);
+            const matchesStatus = !statusFilter || status === statusFilter;
+            
+            row.style.display = (matchesSearch && matchesStatus) ? '' : 'none';
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}Delivery Documents - Nandu Aqua ERP{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+    
+    .page-header h1 {
+        color: #0277bd;
+        font-size: 28px;
+    }
+    
+    .deliveries-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .deliveries-table th {
+        background: #0277bd;
+        color: white;
+        padding: 15px 12px;
+        text-align: left;
+        font-size: 14px;
+    }
+    
+    .deliveries-table td {
+        padding: 15px 12px;
+        border-bottom: 1px solid #e0e0e0;
+        font-size: 14px;
+    }
+    
+    .deliveries-table tr:hover {
+        background: #e3f2fd;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .status-pending { background: #fff3e0; color: #e65100; }
+    .status-in_transit { background: #e3f2fd; color: #0277bd; }
+    .status-delivered { background: #e8f5e9; color: #2e7d32; }
+    .status-partial { background: #fff8e1; color: #f9a825; }
+    .status-cancelled { background: #ffebee; color: #c62828; }
+    
+    .btn-view {
+        background: #0288d1;
+        color: white;
+        padding: 6px 15px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-size: 13px;
+    }
+    
+    .btn-view:hover {
+        background: #0277bd;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #78909c;
+    }
+    
+    .empty-state .icon {
+        font-size: 64px;
+        margin-bottom: 20px;
+    }
+    
+    .summary-cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+    
+    .summary-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    
+    .summary-card .number {
+        font-size: 32px;
+        font-weight: bold;
+        color: #0277bd;
+    }
+    
+    .summary-card .label {
+        color: #78909c;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🚚 Delivery Documents</h1>
+    <a href="/delivery/create" class="btn btn-primary">+ Create Delivery</a>
+</div>
+
+<div class="summary-cards">
+    <div class="summary-card">
+        <div class="number">{{ deliveries|length }}</div>
+        <div class="label">Total Deliveries</div>
+    </div>
+    <div class="summary-card">
+        <div class="number">{{ deliveries|selectattr('status', 'equalto', 'pending')|list|length }}</div>
+        <div class="label">Pending</div>
+    </div>
+    <div class="summary-card">
+        <div class="number">{{ deliveries|selectattr('status', 'equalto', 'in_transit')|list|length }}</div>
+        <div class="label">In Transit</div>
+    </div>
+    <div class="summary-card">
+        <div class="number">{{ deliveries|selectattr('status', 'equalto', 'delivered')|list|length }}</div>
+        <div class="label">Delivered</div>
+    </div>
+</div>
+
+<div class="card">
+    {% if deliveries %}
+    <table class="deliveries-table">
+        <thead>
+            <tr>
+                <th>Delivery #</th>
+                <th>SO #</th>
+                <th>Customer</th>
+                <th>Delivery Date</th>
+                <th>Total Qty</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for delivery in deliveries %}
+            <tr>
+                <td><strong>{{ delivery.delivery_number }}</strong></td>
+                <td>{{ delivery.so_number or '-' }}</td>
+                <td>{{ delivery.customer.customer_name }}</td>
+                <td>{{ delivery.shipping.planned_delivery_date }}</td>
+                <td>{{ delivery.total_quantity }}</td>
+                <td>
+                    <span class="status-badge status-{{ delivery.status }}">
+                        {{ status_labels.get(delivery.status, delivery.status) }}
+                    </span>
+                </td>
+                <td>
+                    <a href="/delivery/view/{{ delivery.delivery_number }}" class="btn-view">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">📦</div>
+        <h3>No Delivery Documents Yet</h3>
+        <p>Create your first delivery document to get started.</p>
+        <a href="/delivery/create" class="btn btn-primary" style="margin-top: 20px;">+ Create Delivery</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

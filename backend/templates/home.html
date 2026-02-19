@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Nandu Aqua ERP{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>🏢 Welcome to Nandu Aqua ERP System</h2>
+    </div>
+    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 20px;">
+        Nandu Aqua is a leading mineral water bottle manufacturing company based in Bengaluru, India. 
+        This ERP module helps manage purchase orders efficiently with our trusted vendors.
+    </p>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 30px;">
+        <div class="card" style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border: none;">
+            <h3 style="color: #1565c0; margin-bottom: 15px;">📝 Purchase Order Module</h3>
+            <p style="color: #37474f; margin-bottom: 20px;">Create and manage purchase orders with vendors for raw materials, packaging, and supplies.</p>
+            <a href="/po/create" class="btn btn-primary">Create New PO →</a>
+        </div>
+        
+        <div class="card" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border: none;">
+            <h3 style="color: #2e7d32; margin-bottom: 15px;">📦 Vendor Management</h3>
+            <p style="color: #37474f; margin-bottom: 20px;">Manage vendor master data including contact information, payment terms, and item catalogs.</p>
+            <button class="btn btn-secondary" disabled>Coming Soon</button>
+        </div>
+        
+        <div class="card" style="background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); border: none;">
+            <h3 style="color: #e65100; margin-bottom: 15px;">📊 Reports</h3>
+            <p style="color: #37474f; margin-bottom: 20px;">View purchase order reports, vendor analytics, and procurement insights.</p>
+            <button class="btn btn-secondary" disabled>Coming Soon</button>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>🏭 About Our Operations</h2>
+    </div>
+    <div class="detail-row">
+        <div class="detail-item">
+            <label>Company</label>
+            <p>Nandu Aqua Pvt Ltd</p>
+        </div>
+        <div class="detail-item">
+            <label>Location</label>
+            <p>Bengaluru, Karnataka</p>
+        </div>
+        <div class="detail-item">
+            <label>Industry</label>
+            <p>Mineral Water Manufacturing</p>
+        </div>
+        <div class="detail-item">
+            <label>Products</label>
+            <p>500ml, 1L, 2L Bottles</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

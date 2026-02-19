@@ -1,0 +1,64 @@
+{
+  "vendor_master": {
+    "vendor_name": "PetroPlast Industries",
+    "vendor_code": "V001",
+    "corporate_address": {
+      "street": "Plot 45, Industrial Area Phase II",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "postal_code": "500032",
+      "country": "India"
+    },
+    "shipment_address": {
+      "street": "Survey No. 78, Patancheru Industrial Zone",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "postal_code": "502319",
+      "country": "India"
+    },
+    "payment_terms": "Net 30",
+    "currency": "INR",
+    "tax_registration": {
+      "gstin": "36AABCP1234A1Z5",
+      "pan": "AABCP1234A"
+    },
+    "company_code": "NANDU01",
+    "plant_warehouse": "WH-HYD-001",
+    "purchasing_group": "PG-RAW",
+    "buyer": "Rajesh Kumar"
+  },
+  "items": [
+    {
+      "item_code": "PET-PRE-500",
+      "description": "PET Preform 500ml - 28mm Neck",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 2.50,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "PET-PRE-1000",
+      "description": "PET Preform 1 Litre - 28mm Neck",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 3.75,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "PET-PRE-2000",
+      "description": "PET Preform 2 Litre - 38mm Neck",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 5.25,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "PET-RESIN-01",
+      "description": "Virgin PET Resin Grade A",
+      "unit_of_measurement": "KG",
+      "standard_cost": 95.00,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    }
+  ]
+}

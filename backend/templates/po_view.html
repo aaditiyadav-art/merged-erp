@@ -1,0 +1,371 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ po_data.po_number }} - Nandu Aqua ERP{% endblock %}
+
+{% block extra_css %}
+<style>
+    .po-header-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+    }
+    
+    .po-header-bar h1 {
+        color: #0277bd;
+        margin: 0;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    
+    .status-created {
+        background: #0288d1;
+        color: white;
+    }
+    
+    .section-card {
+        background: #f5f5f5;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .section-card h4 {
+        color: #0277bd;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e0e0e0;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .info-item {
+        background: white;
+        padding: 12px;
+        border-radius: 6px;
+        border-left: 3px solid #0288d1;
+    }
+    
+    .info-item label {
+        font-size: 11px;
+        color: #78909c;
+        text-transform: uppercase;
+        display: block;
+    }
+    
+    .info-item p {
+        font-size: 14px;
+        color: #37474f;
+        font-weight: 500;
+        margin-top: 5px;
+    }
+    
+    .line-items-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+    
+    .line-items-table th {
+        background: #0277bd;
+        color: white;
+        padding: 12px 10px;
+        text-align: left;
+    }
+    
+    .line-items-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .line-items-table .amount {
+        text-align: right;
+        font-weight: 600;
+    }
+    
+    .pricing-summary {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        max-width: 400px;
+        margin-left: auto;
+    }
+    
+    .pricing-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px dashed #e0e0e0;
+    }
+    
+    .pricing-row.total {
+        border-top: 2px solid #0288d1;
+        margin-top: 10px;
+        padding-top: 15px;
+        font-size: 18px;
+    }
+    
+    .pricing-row.total span {
+        color: #0277bd;
+        font-weight: bold;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="po-header-bar">
+    <div>
+        <h1>{{ po_data.po_number }}</h1>
+        <p style="color: #546e7a; margin-top: 5px;">{{ po_data.po_type_description }}</p>
+    </div>
+    <span class="status-badge status-{{ po_data.status }}">{{ po_data.status | upper }}</span>
+</div>
+
+<div class="card">
+    <!-- Header Information -->
+    <div class="section-card">
+        <h4>📅 Header Information</h4>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>PO Date</label>
+                <p>{{ po_data.header.po_date }}</p>
+            </div>
+            <div class="info-item">
+                <label>Delivery Date</label>
+                <p>{{ po_data.header.delivery_date }}</p>
+            </div>
+            <div class="info-item">
+                <label>Ship-To Location</label>
+                <p>{{ po_data.header.ship_to_location }}<br><small>{{ po_data.header.ship_to_description }}</small></p>
+            </div>
+            <div class="info-item">
+                <label>Reference</label>
+                <p>{{ po_data.header.reference_type or '-' }} {{ po_data.header.reference_number or '' }}</p>
+            </div>
+            <div class="info-item">
+                <label>Currency</label>
+                <p>{{ po_data.currency }}</p>
+            </div>
+            <div class="info-item">
+                <label>Exchange Rate</label>
+                <p>{{ po_data.exchange_rate }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Vendor Information -->
+    <div class="section-card">
+        <h4>🏢 Vendor Information</h4>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Vendor Code</label>
+                <p>{{ po_data.vendor.vendor_code }}</p>
+            </div>
+            <div class="info-item">
+                <label>Vendor Name</label>
+                <p>{{ po_data.vendor.vendor_name }}</p>
+            </div>
+            <div class="info-item">
+                <label>Payment Terms</label>
+                <p>{{ po_data.vendor.payment_terms }}</p>
+            </div>
+            <div class="info-item">
+                <label>GSTIN</label>
+                <p>{{ po_data.vendor.tax_registration.gstin if po_data.vendor.tax_registration else '-' }}</p>
+            </div>
+            <div class="info-item" style="grid-column: span 2;">
+                <label>Corporate Address (Billing)</label>
+                <p>
+                    {% if po_data.vendor.corporate_address %}
+                    {{ po_data.vendor.corporate_address.street }}, {{ po_data.vendor.corporate_address.city }}, 
+                    {{ po_data.vendor.corporate_address.state }} - {{ po_data.vendor.corporate_address.postal_code }}, 
+                    {{ po_data.vendor.corporate_address.country }}
+                    {% elif po_data.vendor.address %}
+                    {{ po_data.vendor.address.street }}, {{ po_data.vendor.address.city }}, 
+                    {{ po_data.vendor.address.state }} - {{ po_data.vendor.address.postal_code }}, 
+                    {{ po_data.vendor.address.country }}
+                    {% else %}
+                    -
+                    {% endif %}
+                </p>
+            </div>
+            <div class="info-item" style="grid-column: span 2;">
+                <label>Shipment Address (Delivery)</label>
+                <p>
+                    {% if po_data.vendor.shipment_address %}
+                    {{ po_data.vendor.shipment_address.street }}, {{ po_data.vendor.shipment_address.city }}, 
+                    {{ po_data.vendor.shipment_address.state }} - {{ po_data.vendor.shipment_address.postal_code }}, 
+                    {{ po_data.vendor.shipment_address.country }}
+                    {% elif po_data.vendor.address %}
+                    {{ po_data.vendor.address.street }}, {{ po_data.vendor.address.city }}, 
+                    {{ po_data.vendor.address.state }} - {{ po_data.vendor.address.postal_code }}, 
+                    {{ po_data.vendor.address.country }}
+                    {% else %}
+                    -
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Line Items -->
+    <div class="section-card">
+        <h4>📦 Line Items</h4>
+        <table class="line-items-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Item Code</th>
+                    <th>Description</th>
+                    <th>Qty</th>
+                    <th>UoM</th>
+                    <th>Unit Price</th>
+                    <th>Discount</th>
+                    <th>Tax</th>
+                    <th>Tax Amount</th>
+                    <th class="amount">Line Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in po_data.line_items %}
+                <tr>
+                    <td>{{ item.line_number }}</td>
+                    <td><strong>{{ item.item_code }}</strong></td>
+                    <td>{{ item.item_description }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.unit_of_measurement }}</td>
+                    <td>₹ {{ "%.2f"|format(item.unit_price) }}</td>
+                    <td style="color: #f44336;">{{ "%.1f"|format(item.discount_percent|default(0)) }}%</td>
+                    <td>{{ item.tax_category }} ({{ item.tax_rate }}%)</td>
+                    <td>₹ {{ "%.2f"|format(item.tax_amount) }}</td>
+                    <td class="amount">₹ {{ "%.2f"|format(item.line_total) }}</td>
+                </tr>
+                <tr style="background: #f5f5f5;">
+                    <td></td>
+                    <td colspan="9" style="padding: 8px 10px;">
+                        <span style="color: #0277bd; font-size: 12px;">
+                            📍 <strong>Plant:</strong> {{ item.plant or '-' }} 
+                            {% if item.plant_description %}({{ item.plant_description }}){% endif %}
+                            &nbsp;&nbsp;|&nbsp;&nbsp;
+                            🏭 <strong>Warehouse:</strong> {{ item.warehouse or '-' }} 
+                            {% if item.warehouse_description %}({{ item.warehouse_description }}){% endif %}
+                            {% if item.delivery_date %}
+                            &nbsp;&nbsp;|&nbsp;&nbsp;
+                            📅 <strong>Delivery:</strong> {{ item.delivery_date }}
+                            {% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% if item.schedule_lines and item.schedule_lines|length > 0 %}
+                <tr style="background: #fff8e1;">
+                    <td></td>
+                    <td colspan="9" style="padding: 12px 10px;">
+                        <div style="margin-bottom: 8px;">
+                            <span style="color: #f57c00; font-size: 12px; font-weight: 600;">
+                                📅 Schedule Lines ({{ item.schedule_lines|length }} deliveries)
+                            </span>
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 12px; background: white; border-radius: 4px;">
+                            <thead>
+                                <tr style="background: #ffe082;">
+                                    <th style="padding: 6px 10px; text-align: left; color: #e65100; width: 100px;">Schedule #</th>
+                                    <th style="padding: 6px 10px; text-align: left; color: #e65100;">Delivery Date</th>
+                                    <th style="padding: 6px 10px; text-align: right; color: #e65100;">Quantity</th>
+                                    <th style="padding: 6px 10px; text-align: right; color: #e65100;">Delivered</th>
+                                    <th style="padding: 6px 10px; text-align: center; color: #e65100;">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for schedule in item.schedule_lines %}
+                                <tr style="border-bottom: 1px solid #ffe0b2;">
+                                    <td style="padding: 6px 10px; font-weight: 600; color: #f57c00;">{{ schedule.schedule_line_number }}</td>
+                                    <td style="padding: 6px 10px;">{{ schedule.delivery_date }}</td>
+                                    <td style="padding: 6px 10px; text-align: right;">{{ schedule.quantity }} {{ item.unit_of_measurement }}</td>
+                                    <td style="padding: 6px 10px; text-align: right;">{{ schedule.delivered_quantity|default(0) }} {{ item.unit_of_measurement }}</td>
+                                    <td style="padding: 6px 10px; text-align: center;">
+                                        {% if schedule.status == 'delivered' %}
+                                        <span style="background: #e8f5e9; color: #2e7d32; padding: 2px 8px; border-radius: 10px; font-size: 11px;">Delivered</span>
+                                        {% elif schedule.status == 'partial' %}
+                                        <span style="background: #fff3e0; color: #f57c00; padding: 2px 8px; border-radius: 10px; font-size: 11px;">Partial</span>
+                                        {% else %}
+                                        <span style="background: #e3f2fd; color: #1565c0; padding: 2px 8px; border-radius: 10px; font-size: 11px;">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pricing Summary -->
+    <div class="section-card">
+        <h4>💰 Pricing Summary</h4>
+        <div class="pricing-summary">
+            <div class="pricing-row">
+                <label>Subtotal (Before Discounts)</label>
+                <span>₹ {{ "%.2f"|format(po_data.pricing.subtotal) }}</span>
+            </div>
+            <div class="pricing-row">
+                <label>Total Line Discounts</label>
+                <span style="color: #f44336;">- ₹ {{ "%.2f"|format(po_data.pricing.total_discount|default(po_data.pricing.discount_amount|default(0))) }}</span>
+            </div>
+            <div class="pricing-row">
+                <label>Subtotal after Discounts</label>
+                <span>₹ {{ "%.2f"|format(po_data.pricing.subtotal_after_discount) }}</span>
+            </div>
+            <div class="pricing-row">
+                <label>Tax (GST)</label>
+                <span>₹ {{ "%.2f"|format(po_data.pricing.tax_amount) }}</span>
+            </div>
+            <div class="pricing-row">
+                <label>Freight & Charges</label>
+                <span>₹ {{ "%.2f"|format(po_data.pricing.freight_charges) }}</span>
+            </div>
+            <div class="pricing-row total">
+                <label><strong>Grand Total</strong></label>
+                <span>₹ {{ "%.2f"|format(po_data.pricing.grand_total) }}</span>
+            </div>
+        </div>
+    </div>
+    
+    {% if po_data.header.remarks %}
+    <div class="section-card">
+        <h4>📝 Remarks</h4>
+        <p style="color: #546e7a;">{{ po_data.header.remarks }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="action-buttons">
+    <a href="/po/list" class="btn btn-secondary">← Back to List</a>
+    <button onclick="window.print()" class="btn btn-primary">🖨️ Print</button>
+    <a href="/po/pdf/{{ po_data.po_number }}" target="_blank" class="btn btn-primary">📄 Printable View</a>
+    <a href="/api/po/{{ po_data.po_number }}" target="_blank" class="btn btn-secondary">{ } JSON</a>
+</div>
+{% endblock %}

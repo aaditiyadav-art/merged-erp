@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}Delivery Created - Nandu Aqua ERP{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-banner {
+        background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        border-radius: 12px;
+        padding: 30px;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .success-banner .icon {
+        font-size: 64px;
+        margin-bottom: 15px;
+    }
+    
+    .success-banner h1 {
+        color: #2e7d32;
+        margin-bottom: 10px;
+    }
+    
+    .delivery-number {
+        font-size: 24px;
+        font-weight: bold;
+        color: #1b5e20;
+        background: white;
+        padding: 10px 25px;
+        border-radius: 8px;
+        display: inline-block;
+        margin-top: 15px;
+    }
+    
+    .section-card {
+        background: #f5f5f5;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .section-card h4 {
+        color: #2e7d32;
+        margin-bottom: 15px;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .info-item {
+        background: white;
+        padding: 12px;
+        border-radius: 6px;
+        border-left: 3px solid #4caf50;
+    }
+    
+    .info-item label {
+        font-size: 11px;
+        color: #78909c;
+        text-transform: uppercase;
+    }
+    
+    .info-item p {
+        font-size: 14px;
+        color: #37474f;
+        font-weight: 500;
+        margin-top: 5px;
+    }
+    
+    .line-items-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .line-items-table th {
+        background: #4caf50;
+        color: white;
+        padding: 12px 10px;
+        text-align: left;
+    }
+    
+    .line-items-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-banner">
+    <div class="icon">✅</div>
+    <h1>Delivery Document Created Successfully!</h1>
+    <p>The delivery document has been created and saved.</p>
+    <div class="delivery-number">{{ delivery_data.delivery_number }}</div>
+</div>
+
+<div class="card">
+    <div class="section-card">
+        <h4>🚚 Shipping Details</h4>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Delivery Number</label>
+                <p>{{ delivery_data.delivery_number }}</p>
+            </div>
+            <div class="info-item">
+                <label>Customer</label>
+                <p>{{ delivery_data.customer.customer_name }}</p>
+            </div>
+            <div class="info-item">
+                <label>Shipping Point</label>
+                <p>{{ delivery_data.shipping.shipping_point }}</p>
+            </div>
+            <div class="info-item">
+                <label>Planned Delivery</label>
+                <p>{{ delivery_data.shipping.planned_delivery_date }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="section-card">
+        <h4>📦 Items Delivered</h4>
+        <table class="line-items-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Item Code</th>
+                    <th>Ordered Qty</th>
+                    <th>Delivered Qty</th>
+                    <th>UoM</th>
+                    <th>Weight (kg)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in delivery_data.line_items %}
+                <tr>
+                    <td>{{ item.line_number }}</td>
+                    <td><strong>{{ item.item_code }}</strong></td>
+                    <td>{{ item.ordered_quantity }}</td>
+                    <td>{{ item.delivered_quantity }}</td>
+                    <td>{{ item.unit_of_measurement }}</td>
+                    <td>{{ item.total_weight }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="section-card">
+        <h4>📊 Summary</h4>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Total Quantity</label>
+                <p>{{ delivery_data.total_quantity }}</p>
+            </div>
+            <div class="info-item">
+                <label>Total Weight</label>
+                <p>{{ delivery_data.total_weight }} kg</p>
+            </div>
+            <div class="info-item">
+                <label>Total Packages</label>
+                <p>{{ delivery_data.total_packages }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="action-buttons">
+    <a href="/delivery/create" class="btn btn-primary">+ Create Another Delivery</a>
+    <a href="/delivery/list" class="btn btn-secondary">📋 View All Deliveries</a>
+    <a href="/delivery/view/{{ delivery_data.delivery_number }}" class="btn btn-secondary">View Full Details</a>
+    <a href="/invoice/create?delivery={{ delivery_data.delivery_number }}" class="btn btn-primary">🧾 Create Invoice</a>
+</div>
+{% endblock %}

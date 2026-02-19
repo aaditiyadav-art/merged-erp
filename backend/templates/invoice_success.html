@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}Invoice Created - Nandu Aqua ERP{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-banner {
+        background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        border-radius: 12px;
+        padding: 30px;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .success-banner .icon {
+        font-size: 64px;
+        margin-bottom: 15px;
+    }
+    
+    .success-banner h1 {
+        color: #2e7d32;
+        margin-bottom: 10px;
+    }
+    
+    .invoice-number {
+        font-size: 24px;
+        font-weight: bold;
+        color: #1b5e20;
+        background: white;
+        padding: 10px 25px;
+        border-radius: 8px;
+        display: inline-block;
+        margin-top: 15px;
+    }
+    
+    .section-card {
+        background: #f5f5f5;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .section-card h4 {
+        color: #1a5f7a;
+        margin-bottom: 15px;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .info-item {
+        background: white;
+        padding: 12px;
+        border-radius: 6px;
+        border-left: 3px solid #1a5f7a;
+    }
+    
+    .info-item label {
+        font-size: 11px;
+        color: #78909c;
+        text-transform: uppercase;
+    }
+    
+    .info-item p {
+        font-size: 14px;
+        color: #37474f;
+        font-weight: 500;
+        margin-top: 5px;
+    }
+    
+    .line-items-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .line-items-table th {
+        background: #1a5f7a;
+        color: white;
+        padding: 12px 10px;
+        text-align: left;
+    }
+    
+    .line-items-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .line-items-table .text-right {
+        text-align: right;
+    }
+    
+    .totals-highlight {
+        background: #e8f5e9;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    .totals-highlight .amount {
+        font-size: 32px;
+        font-weight: bold;
+        color: #2e7d32;
+    }
+    
+    .totals-highlight .label {
+        font-size: 14px;
+        color: #66bb6a;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-banner">
+    <div class="icon">✅</div>
+    <h1>Invoice Created Successfully!</h1>
+    <p>The invoice has been created and is ready for billing.</p>
+    <div class="invoice-number">{{ invoice_data.invoice_number }}</div>
+</div>
+
+<div class="card">
+    <div class="section-card">
+        <h4>📋 Invoice Details</h4>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Invoice Number</label>
+                <p>{{ invoice_data.invoice_number }}</p>
+            </div>
+            <div class="info-item">
+                <label>Customer</label>
+                <p>{{ invoice_data.customer.customer_name }}</p>
+            </div>
+            <div class="info-item">
+                <label>Invoice Date</label>
+                <p>{{ invoice_data.invoice_date }}</p>
+            </div>
+            <div class="info-item">
+                <label>Due Date</label>
+                <p>{{ invoice_data.payment_terms.due_date }}</p>
+            </div>
+            {% if invoice_data.delivery_number %}
+            <div class="info-item">
+                <label>Delivery Reference</label>
+                <p>{{ invoice_data.delivery_number }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="section-card">
+        <h4>📦 Invoice Items</h4>
+        <table class="line-items-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Item Code</th>
+                    <th>Description</th>
+                    <th>Qty</th>
+                    <th class="text-right">Unit Price</th>
+                    <th class="text-right">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in invoice_data.line_items %}
+                <tr>
+                    <td>{{ item.line_number }}</td>
+                    <td><strong>{{ item.item_code }}</strong></td>
+                    <td>{{ item.description }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td class="text-right">₹{{ "{:,.2f}".format(item.unit_price) }}</td>
+                    <td class="text-right">₹{{ "{:,.2f}".format(item.line_total) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="section-card">
+        <h4>💰 Invoice Summary</h4>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Subtotal</label>
+                <p>₹{{ "{:,.2f}".format(invoice_data.totals.subtotal) }}</p>
+            </div>
+            <div class="info-item">
+                <label>Total Discount</label>
+                <p>-₹{{ "{:,.2f}".format(invoice_data.totals.total_discount) }}</p>
+            </div>
+            <div class="info-item">
+                <label>CGST</label>
+                <p>₹{{ "{:,.2f}".format(invoice_data.totals.cgst) }}</p>
+            </div>
+            <div class="info-item">
+                <label>SGST</label>
+                <p>₹{{ "{:,.2f}".format(invoice_data.totals.sgst) }}</p>
+            </div>
+        </div>
+        <div class="totals-highlight">
+            <div class="label">Grand Total</div>
+            <div class="amount">₹{{ "{:,.2f}".format(invoice_data.totals.grand_total) }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="action-buttons">
+    <a href="/invoice/create" class="btn btn-primary">+ Create Another Invoice</a>
+    <a href="/invoice/list" class="btn btn-secondary">📋 View All Invoices</a>
+    <a href="/invoice/view/{{ invoice_data.invoice_number }}" class="btn btn-secondary">View Full Details</a>
+    <a href="/invoice/pdf/{{ invoice_data.invoice_number }}" class="btn btn-primary">📄 Download PDF</a>
+</div>
+{% endblock %}

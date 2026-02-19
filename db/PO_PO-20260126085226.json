@@ -1,0 +1,18 @@
+{
+  "po_number": "PO-20260126085226",
+  "po_date": "2026-01-26",
+  "delivery_date": "2026-02-02",
+  "quantity": "1000",
+  "unit_price": "1.2",
+  "total_amount": "1200.00",
+  "ship_to_address": "Nandu Aqua Pvt Ltd\r\nPlot 123, Peenya Industrial Area\r\nBengaluru, Karnataka - 560058\r\nIndia",
+  "remarks": "",
+  "item_code": "CAP-38-BLU",
+  "item_description": "38mm Screw Cap - Blue Color",
+  "procurement_type": "stock",
+  "standard_cost": "1.2",
+  "tax_category": "GST-18",
+  "unit_of_measurement": "PCS",
+  "vendor_code": "V002",
+  "vendor_name": "CapTech Closures Pvt Ltd"
+}

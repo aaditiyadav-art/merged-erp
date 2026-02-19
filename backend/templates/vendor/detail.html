@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}{{ vendor.vendor_name }} - ERP Purchase Order System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">{{ vendor.vendor_name }}</h1>
+            <p class="page-subtitle">Vendor Profile</p>
+        </div>
+        <div>
+            <a href="/vendors/{{ vendor.vendor_id }}/edit" class="btn btn-secondary">Edit</a>
+            <form action="/vendors/{{ vendor.vendor_id }}/delete" method="POST" style="display:inline;">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Delete this vendor?')">Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">Contact Information</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="text-muted">Contact Person</label>
+                    <p class="mb-0"><strong>{{ vendor.contact_person or 'Not specified' }}</strong></p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted">Email</label>
+                    <p class="mb-0">
+                        {% if vendor.email %}
+                            <a href="mailto:{{ vendor.email }}">{{ vendor.email }}</a>
+                        {% else %}
+                            <span class="text-muted">Not specified</span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted">Phone</label>
+                    <p class="mb-0">{{ vendor.phone or 'Not specified' }}</p>
+                </div>
+                <div>
+                    <label class="text-muted">Address</label>
+                    <p class="mb-0">{{ vendor.address or 'Not specified' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">Business Details</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="text-muted">Purchasing Group / Region</label>
+                    <p class="mb-0"><strong>{{ vendor.purchasing_group or 'Not specified' }}</strong></p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted">Delivery Terms</label>
+                    <p class="mb-0"><strong>{{ vendor.delivery_terms or 'Not specified' }}</strong></p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted">Communication Method</label>
+                    <p class="mb-0">
+                        <span class="badge bg-info">{{ vendor.communication_method }}</span>
+                    </p>
+                </div>
+                <div>
+                    <label class="text-muted">Status</label>
+                    <p class="mb-0">
+                        {% if vendor.status == "Active" %}
+                            <span class="badge bg-success">{{ vendor.status }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ vendor.status }}</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Creation Information</div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <label class="text-muted">Vendor ID</label>
+                <p class="mb-0 font-monospace"><code>{{ vendor.vendor_id }}</code></p>
+            </div>
+            <div class="col-md-6">
+                <label class="text-muted">Created At</label>
+                <p class="mb-0">{{ vendor.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="/vendors" class="btn btn-outline-secondary">Back to Vendors</a>
+</div>
+{% endblock %}

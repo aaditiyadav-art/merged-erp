@@ -1,0 +1,506 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Delivery Document - Nandu Aqua ERP{% endblock %}
+
+{% block extra_css %}
+<style>
+    .step-indicator {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 30px;
+    }
+    
+    .step {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .step-number {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: white;
+        background: #0288d1;
+    }
+    
+    .step-line {
+        width: 80px;
+        height: 3px;
+        background: #b0bec5;
+        margin: 0 10px;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+    
+    .form-row-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+    
+    .form-row-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    
+    .section-title {
+        color: #0277bd;
+        font-size: 18px;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e0f7fa;
+    }
+    
+    .customer-details {
+        background: #f5f5f5;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 15px;
+    }
+    
+    .address-box {
+        background: white;
+        border-radius: 8px;
+        padding: 15px;
+        border-left: 4px solid #0288d1;
+        margin-bottom: 15px;
+    }
+    
+    .address-box h5 {
+        color: #0277bd;
+        margin-bottom: 10px;
+    }
+    
+    .line-items-container {
+        margin-top: 20px;
+    }
+    
+    .line-item-card {
+        background: #f8f9fa;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .line-item-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
+        gap: 15px;
+        align-items: end;
+    }
+    
+    .line-item-grid label {
+        font-size: 11px;
+        color: #546e7a;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 5px;
+    }
+    
+    .line-item-grid input,
+    .line-item-grid select {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        width: 100%;
+    }
+    
+    .totals-section {
+        background: #e3f2fd;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+    
+    .totals-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+    
+    .total-item {
+        text-align: center;
+    }
+    
+    .total-item .value {
+        font-size: 28px;
+        font-weight: bold;
+        color: #0277bd;
+    }
+    
+    .total-item .label {
+        color: #546e7a;
+        font-size: 14px;
+    }
+    
+    .hidden {
+        display: none;
+    }
+    
+    @media (max-width: 768px) {
+        .line-item-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        .form-row-3 {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="step-indicator">
+    <div class="step">
+        <div class="step-number">1</div>
+        <span>Delivery Document Creation</span>
+    </div>
+</div>
+
+<form id="deliveryForm" method="POST" action="/delivery/submit">
+    <input type="hidden" name="item_count" id="itemCount" value="0">
+    
+    <!-- Customer Selection -->
+    <div class="card">
+        <div class="card-header">
+            <h2>👤 Customer Information</h2>
+        </div>
+        
+        <div class="form-row-2">
+            <div class="form-group">
+                <label for="customerSelect">Select Customer *</label>
+                <select id="customerSelect" name="customer_code" class="form-control" required>
+                    <option value="">-- Choose a Customer --</option>
+                    {% for customer in customers %}
+                    <option value="{{ customer.customer_code }}">{{ customer.customer_code }} - {{ customer.customer_name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="hidden" name="customer_name" id="customerName">
+            </div>
+            
+            <div class="form-group">
+                <label for="so_number">Sales Order Reference</label>
+                <input type="text" id="so_number" name="so_number" class="form-control" 
+                       placeholder="e.g., SO-NA-2026-00001">
+            </div>
+        </div>
+        
+        <div id="customerDetails" class="customer-details hidden">
+            <div class="form-row-2">
+                <div class="address-box">
+                    <h5>🏢 Billing Address</h5>
+                    <div class="form-group">
+                        <label>Street</label>
+                        <input type="text" name="billing_street" id="billingStreet" class="form-control">
+                    </div>
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" name="billing_city" id="billingCity" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>State</label>
+                            <input type="text" name="billing_state" id="billingState" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Postal Code</label>
+                            <input type="text" name="billing_postal" id="billingPostal" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="address-box">
+                    <h5>📦 Delivery Address</h5>
+                    <div class="form-group">
+                        <label>Street</label>
+                        <input type="text" name="delivery_street" id="deliveryStreet" class="form-control">
+                    </div>
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" name="delivery_city" id="deliveryCity" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>State</label>
+                            <input type="text" name="delivery_state" id="deliveryState" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Postal Code</label>
+                            <input type="text" name="delivery_postal" id="deliveryPostal" class="form-control">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label>Contact Person</label>
+                    <input type="text" name="contact_person" id="contactPerson" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Contact Phone</label>
+                    <input type="text" name="contact_phone" id="contactPhone" class="form-control">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Shipping Details -->
+    <div class="card">
+        <div class="card-header">
+            <h2>🚚 Shipping Details</h2>
+        </div>
+        
+        <div class="form-row-3">
+            <div class="form-group">
+                <label for="shipping_point">Shipping Point (Warehouse) *</label>
+                <select id="shipping_point" name="shipping_point" class="form-control" required>
+                    <option value="">-- Select Warehouse --</option>
+                    {% for code, name in ship_to_locations.items() %}
+                    <option value="{{ code }}">{{ code }} - {{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="planned_delivery_date">Planned Delivery Date *</label>
+                <input type="date" id="planned_delivery_date" name="planned_delivery_date" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="actual_delivery_date">Actual Delivery Date</label>
+                <input type="date" id="actual_delivery_date" name="actual_delivery_date" class="form-control">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="carrier">Carrier / Transporter</label>
+                <input type="text" id="carrier" name="carrier" class="form-control" placeholder="e.g., Blue Dart, DTDC">
+            </div>
+            <div class="form-group">
+                <label for="vehicle_number">Vehicle Number</label>
+                <input type="text" id="vehicle_number" name="vehicle_number" class="form-control" placeholder="e.g., KA01AB1234">
+            </div>
+            <div class="form-group">
+                <label for="driver_name">Driver Name</label>
+                <input type="text" id="driver_name" name="driver_name" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="driver_phone">Driver Phone</label>
+                <input type="text" id="driver_phone" name="driver_phone" class="form-control">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Line Items -->
+    <div class="card">
+        <div class="card-header">
+            <h2>📦 Delivery Items</h2>
+        </div>
+        
+        <p style="color: #546e7a; margin-bottom: 20px;">
+            Add items to be delivered. Enter the ordered and delivered quantities.
+        </p>
+        
+        <div class="line-items-container" id="lineItemsContainer">
+            <!-- Line items added here -->
+        </div>
+        
+        <button type="button" class="btn btn-primary" onclick="addLineItem()" style="margin-top: 15px;">
+            + Add Item
+        </button>
+        
+        <div class="totals-section">
+            <div class="totals-grid">
+                <div class="total-item">
+                    <div class="value" id="totalQuantity">0</div>
+                    <div class="label">Total Quantity</div>
+                </div>
+                <div class="total-item">
+                    <div class="value" id="totalWeight">0 kg</div>
+                    <div class="label">Total Weight</div>
+                </div>
+                <div class="total-item">
+                    <div class="form-group" style="text-align: left;">
+                        <label>Total Packages</label>
+                        <input type="number" name="total_packages" id="totalPackages" class="form-control" value="0" min="0">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Remarks -->
+    <div class="card">
+        <div class="card-header">
+            <h2>📝 Remarks</h2>
+        </div>
+        
+        <div class="form-group">
+            <label for="remarks">Special Instructions / Notes</label>
+            <textarea id="remarks" name="remarks" class="form-control" rows="3" 
+                      placeholder="Any special delivery instructions..."></textarea>
+        </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="/delivery/list" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+            Create Delivery Document
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Set default dates
+    const today = new Date().toISOString().split('T')[0];
+    const deliveryDate = new Date();
+    deliveryDate.setDate(deliveryDate.getDate() + 3);
+    
+    document.getElementById('planned_delivery_date').value = deliveryDate.toISOString().split('T')[0];
+    document.getElementById('planned_delivery_date').min = today;
+    
+    let lineItemIndex = 0;
+    
+    // Customer Selection
+    document.getElementById('customerSelect').addEventListener('change', async function() {
+        const customerCode = this.value;
+        const detailsDiv = document.getElementById('customerDetails');
+        
+        if (!customerCode) {
+            detailsDiv.classList.add('hidden');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/api/customer/${customerCode}`);
+            const data = await response.json();
+            
+            if (data.error) {
+                alert('Customer not found!');
+                return;
+            }
+            
+            document.getElementById('customerName').value = data.customer_name;
+            
+            // Fill billing address
+            const billing = data.billing_address || {};
+            document.getElementById('billingStreet').value = billing.street || '';
+            document.getElementById('billingCity').value = billing.city || '';
+            document.getElementById('billingState').value = billing.state || '';
+            document.getElementById('billingPostal').value = billing.postal_code || '';
+            
+            // Fill delivery address
+            const delivery = data.delivery_address || billing;
+            document.getElementById('deliveryStreet').value = delivery.street || '';
+            document.getElementById('deliveryCity').value = delivery.city || '';
+            document.getElementById('deliveryState').value = delivery.state || '';
+            document.getElementById('deliveryPostal').value = delivery.postal_code || '';
+            
+            // Contact
+            document.getElementById('contactPerson').value = data.contact_person || '';
+            document.getElementById('contactPhone').value = data.contact_phone || '';
+            
+            detailsDiv.classList.remove('hidden');
+        } catch (error) {
+            console.error('Error fetching customer:', error);
+        }
+    });
+    
+    function addLineItem() {
+        const container = document.getElementById('lineItemsContainer');
+        const index = lineItemIndex;
+        lineItemIndex++;
+        
+        const cardHTML = `
+            <div class="line-item-card" id="lineItem_${index}" data-index="${index}">
+                <div class="line-item-grid">
+                    <div class="form-group">
+                        <label>Item Code / Description *</label>
+                        <input type="text" name="item_code_${index}" id="itemCode_${index}" required placeholder="Item Code">
+                        <input type="hidden" name="item_description_${index}" id="itemDesc_${index}">
+                    </div>
+                    <div class="form-group">
+                        <label>Ordered Qty</label>
+                        <input type="number" name="ordered_qty_${index}" id="orderedQty_${index}" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Delivered Qty *</label>
+                        <input type="number" name="delivered_qty_${index}" id="deliveredQty_${index}" min="0" value="0" 
+                               onchange="updateTotals()" oninput="updateTotals()" required>
+                    </div>
+                    <div class="form-group">
+                        <label>UoM</label>
+                        <input type="text" name="uom_${index}" value="PCS" placeholder="PCS">
+                    </div>
+                    <div class="form-group">
+                        <label>Weight (kg)</label>
+                        <input type="number" name="item_weight_${index}" id="weight_${index}" min="0" step="0.01" value="0"
+                               onchange="updateTotals()" oninput="updateTotals()">
+                    </div>
+                    <div class="form-group">
+                        <button type="button" onclick="removeLineItem(${index})" style="background: #ffebee; color: #c62828; border: none; padding: 10px; border-radius: 6px; cursor: pointer;">
+                            ✕ Remove
+                        </button>
+                    </div>
+                </div>
+                <div class="form-row-2" style="margin-top: 10px;">
+                    <div class="form-group">
+                        <label>Batch Number</label>
+                        <input type="text" name="batch_number_${index}" placeholder="Batch/Lot Number">
+                    </div>
+                    <div class="form-group">
+                        <label>Packing Details</label>
+                        <input type="text" name="packing_details_${index}" placeholder="e.g., 12 bottles x 10 cartons">
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        container.insertAdjacentHTML('beforeend', cardHTML);
+        document.getElementById('itemCount').value = lineItemIndex;
+    }
+    
+    function removeLineItem(index) {
+        const card = document.getElementById('lineItem_' + index);
+        if (card) {
+            card.remove();
+            updateTotals();
+        }
+    }
+    
+    function updateTotals() {
+        let totalQty = 0;
+        let totalWeight = 0;
+        
+        document.querySelectorAll('.line-item-card').forEach(card => {
+            const index = card.dataset.index;
+            const qty = parseFloat(document.getElementById('deliveredQty_' + index)?.value) || 0;
+            const weight = parseFloat(document.getElementById('weight_' + index)?.value) || 0;
+            
+            totalQty += qty;
+            totalWeight += qty * weight;
+        });
+        
+        document.getElementById('totalQuantity').textContent = totalQty;
+        document.getElementById('totalWeight').textContent = totalWeight.toFixed(2) + ' kg';
+    }
+    
+    // Add first line item on load
+    addLineItem();
+</script>
+{% endblock %}

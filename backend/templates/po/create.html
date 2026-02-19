@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Create Purchase Order - ERP Purchase Order System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Create Purchase Order</h1>
+    <p class="page-subtitle">Create a new purchase order and initiate approval workflow</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" novalidate>
+                    <div class="form-group">
+                        <label for="po_number" class="form-label">PO Number</label>
+                        <input type="text" class="form-control" id="po_number" name="po_number" 
+                               placeholder="Leave blank to auto-generate">
+                        <small class="text-muted">Auto-generated if left blank</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vendor_id" class="form-label">Vendor <span class="text-danger">*</span></label>
+                        <select class="form-select" id="vendor_id" name="vendor_id" required>
+                            <option value="">-- Select Vendor --</option>
+                            {% for vendor in vendors %}
+                                <option value="{{ vendor.vendor_id }}">{{ vendor.vendor_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="total_amount" class="form-label">Total Amount <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="total_amount" name="total_amount" 
+                                   step="0.01" placeholder="0.00" required>
+                        </div>
+                        <small class="text-muted">
+                            <strong>Important:</strong> Amount determines approval workflow:
+                            <br>• < $100,000 = 1-level approval
+                            <br>• $100,000 - $500,000 = 2-level approval
+                            <br>• > $500,000 = 3-level approval
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="4" 
+                                  placeholder="PO description, items, special notes..."></textarea>
+                    </div>
+
+                    <div class="form-group mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            Create Purchase Order
+                        </button>
+                        <a href="/purchase-orders" class="btn btn-outline-secondary btn-lg ms-2">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">PO Creation Process</div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h6>1. Create PO</h6>
+                        <p class="text-muted small mb-0">Enter basic information</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h6>2. Auto-Trigger Workflow</h6>
+                        <p class="text-muted small mb-0">Approval levels determined by amount</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h6>3. Under Approval</h6>
+                        <p class="text-muted small mb-0">PO awaits approval at each level</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h6>4. Approved</h6>
+                        <p class="text-muted small mb-0">All levels approved, ready to submit</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h6>5. Submit to Vendor</h6>
+                        <p class="text-muted small mb-0">Send via email or electronic method</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

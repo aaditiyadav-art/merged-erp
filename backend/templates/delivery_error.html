@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Delivery Error - Nandu Aqua ERP{% endblock %}
+
+{% block extra_css %}
+<style>
+    .error-banner {
+        background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+        border-radius: 12px;
+        padding: 30px;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .error-banner .icon {
+        font-size: 64px;
+        margin-bottom: 15px;
+    }
+    
+    .error-banner h1 {
+        color: #c62828;
+        margin-bottom: 10px;
+    }
+    
+    .error-details {
+        background: #fff;
+        border: 2px solid #ef5350;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px auto;
+        max-width: 600px;
+        text-align: left;
+    }
+    
+    .error-details h4 {
+        color: #c62828;
+        margin-bottom: 10px;
+    }
+    
+    .error-details pre {
+        background: #fafafa;
+        padding: 10px;
+        border-radius: 4px;
+        overflow-x: auto;
+        font-size: 12px;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="error-banner">
+    <div class="icon">❌</div>
+    <h1>Delivery Creation Failed</h1>
+    <p>We encountered an error while creating the delivery document.</p>
+</div>
+
+<div class="card">
+    <div class="error-details">
+        <h4>Error Details:</h4>
+        <p>{{ error_message | default('An unexpected error occurred while processing the delivery.') }}</p>
+        {% if error_details %}
+        <pre>{{ error_details }}</pre>
+        {% endif %}
+    </div>
+    
+    <div class="action-buttons">
+        <a href="/delivery/create" class="btn btn-primary">Try Again</a>
+        <a href="/delivery/list" class="btn btn-secondary">View All Deliveries</a>
+        <a href="/" class="btn btn-secondary">Back to Home</a>
+    </div>
+</div>
+{% endblock %}

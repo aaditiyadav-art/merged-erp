@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}{{ po.po_number }} Timeline - ERP Purchase Order System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ po.po_number }} - Timeline</h1>
+    <p class="page-subtitle">Complete event history and tracking</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">Purchase Order Summary</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="text-muted">Vendor</label>
+                        <p class="mb-3">
+                            <strong>{{ vendor.vendor_name }}</strong>
+                        </p>
+                        
+                        <label class="text-muted">Amount</label>
+                        <p class="mb-0"><strong>${{ "%.2f"|format(po.total_amount) }}</strong></p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted">Current Status</label>
+                        <p class="mb-3">
+                            <span class="status-badge status-{{ po.approval_status | lower }}">
+                                {{ po.approval_status }}
+                            </span>
+                        </p>
+                        
+                        <label class="text-muted">Created</label>
+                        <p class="mb-0">{{ po.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between">
+                <span>Event Timeline</span>
+                {% if po.approval_status == "APPROVED" and po.submitted_at %}
+                    <div class="btn-group btn-group-sm" role="group">
+                        <form method="POST" action="/purchase-orders/{{ po.po_id }}/acknowledge" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-outline-success">Acknowledge</button>
+                        </form>
+                        <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#shipModal">Ship</button>
+                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#invoiceModal">Invoice</button>
+                        <form method="POST" action="/purchase-orders/{{ po.po_id }}/complete" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Complete</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if events %}
+                    <div class="timeline">
+                        {% for event in events %}
+                            <div class="timeline-item">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-1">{{ event.event_type }}</h6>
+                                    <small class="text-muted">{{ event.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+                                </div>
+                                <p class="mb-1">{{ event.description }}</p>
+                                {% if event.metadata %}
+                                    <small class="text-muted">
+                                        {% for key, value in event.metadata.items() %}
+                                            <br>{{ key }}: {{ value }}
+                                        {% endfor %}
+                                    </small>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No events recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">Approval Status</div>
+            <div class="card-body">
+                {% if approvals %}
+                    {% for approval in approvals %}
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong>Level {{ approval.approval_level }}</strong>
+                                {% if approval.status == "APPROVED" %}
+                                    <span class="badge bg-success">✓</span>
+                                {% elif approval.status == "REJECTED" %}
+                                    <span class="badge bg-danger">✕</span>
+                                {% else %}
+                                    <span class="badge bg-warning">⏳</span>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">
+                                {% if approval.status == "APPROVED" %}
+                                    Approved by {{ approval.approver_name or 'Unknown' }}
+                                {% elif approval.status == "REJECTED" %}
+                                    Rejected
+                                {% else %}
+                                    Pending approval
+                                {% endif %}
+                            </small>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Actions</div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if po.approval_status == "APPROVED" and not po.submitted_at %}
+                        <a href="/purchase-orders/{{ po.po_id }}/submit" class="btn btn-success">
+                            Submit to Vendor
+                        </a>
+                    {% endif %}
+                    <a href="/purchase-orders/{{ po.po_id }}" class="btn btn-outline-primary">
+                        View Details
+                    </a>
+                    <a href="/purchase-orders" class="btn btn-outline-secondary">
+                        Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<div class="modal fade" id="shipModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Record Shipment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="/purchase-orders/{{ po.po_id }}/ship">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Tracking Number</label>
+                        <input type="text" class="form-control" name="tracking_number" placeholder="e.g., FDX123456789">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Expected Delivery</label>
+                        <input type="date" class="form-control" name="expected_delivery">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Record Shipment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="invoiceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Record Invoice</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="/purchase-orders/{{ po.po_id }}/invoice">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Invoice Number</label>
+                        <input type="text" class="form-control" name="invoice_number" placeholder="e.g., INV-2026-001" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Invoice Amount</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" name="amount" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Record Invoice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

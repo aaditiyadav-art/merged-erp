@@ -1,0 +1,295 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ delivery_data.delivery_number }} - Nandu Aqua ERP{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delivery-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+    }
+    
+    .delivery-header h1 {
+        color: #2e7d32;
+        margin: 0;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    
+    .status-pending { background: #fff3e0; color: #e65100; }
+    .status-in_transit { background: #e3f2fd; color: #0277bd; }
+    .status-delivered { background: #e8f5e9; color: #2e7d32; }
+    .status-partial { background: #fff8e1; color: #f9a825; }
+    .status-cancelled { background: #ffebee; color: #c62828; }
+    
+    .section-card {
+        background: #f5f5f5;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .section-card h4 {
+        color: #2e7d32;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #c8e6c9;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .info-item {
+        background: white;
+        padding: 12px;
+        border-radius: 6px;
+        border-left: 3px solid #4caf50;
+    }
+    
+    .info-item label {
+        font-size: 11px;
+        color: #78909c;
+        text-transform: uppercase;
+    }
+    
+    .info-item p {
+        font-size: 14px;
+        color: #37474f;
+        font-weight: 500;
+        margin-top: 5px;
+    }
+    
+    .address-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    
+    .address-box {
+        background: white;
+        border-radius: 8px;
+        padding: 15px;
+        border-left: 4px solid #4caf50;
+    }
+    
+    .address-box h5 {
+        color: #2e7d32;
+        margin-bottom: 10px;
+    }
+    
+    .line-items-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+    
+    .line-items-table th {
+        background: #4caf50;
+        color: white;
+        padding: 12px 10px;
+        text-align: left;
+    }
+    
+    .line-items-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .totals-summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-top: 20px;
+    }
+    
+    .total-box {
+        background: #e8f5e9;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    .total-box .value {
+        font-size: 28px;
+        font-weight: bold;
+        color: #2e7d32;
+    }
+    
+    .total-box .label {
+        color: #546e7a;
+        font-size: 14px;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="delivery-header">
+    <div>
+        <h1>🚚 {{ delivery_data.delivery_number }}</h1>
+        <p style="color: #546e7a; margin-top: 5px;">Delivery Document</p>
+    </div>
+    <span class="status-badge status-{{ delivery_data.status }}">
+        {{ status_labels.get(delivery_data.status, delivery_data.status) | upper }}
+    </span>
+</div>
+
+<div class="card">
+    <!-- Shipping Information -->
+    <div class="section-card">
+        <h4>🚚 Shipping Information</h4>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Sales Order</label>
+                <p>{{ delivery_data.so_number or 'N/A' }}</p>
+            </div>
+            <div class="info-item">
+                <label>Shipping Point</label>
+                <p>{{ delivery_data.shipping.shipping_point }}<br>
+                   <small>{{ delivery_data.shipping.shipping_point_desc }}</small></p>
+            </div>
+            <div class="info-item">
+                <label>Planned Delivery</label>
+                <p>{{ delivery_data.shipping.planned_delivery_date }}</p>
+            </div>
+            <div class="info-item">
+                <label>Actual Delivery</label>
+                <p>{{ delivery_data.shipping.actual_delivery_date or 'Pending' }}</p>
+            </div>
+            <div class="info-item">
+                <label>Carrier</label>
+                <p>{{ delivery_data.shipping.carrier or 'N/A' }}</p>
+            </div>
+            <div class="info-item">
+                <label>Vehicle Number</label>
+                <p>{{ delivery_data.shipping.vehicle_number or 'N/A' }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Customer Information -->
+    <div class="section-card">
+        <h4>👤 Customer Information</h4>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Customer Code</label>
+                <p>{{ delivery_data.customer.customer_code }}</p>
+            </div>
+            <div class="info-item">
+                <label>Customer Name</label>
+                <p>{{ delivery_data.customer.customer_name }}</p>
+            </div>
+            <div class="info-item">
+                <label>Contact Person</label>
+                <p>{{ delivery_data.customer.contact_person or 'N/A' }}</p>
+            </div>
+            <div class="info-item">
+                <label>Contact Phone</label>
+                <p>{{ delivery_data.customer.contact_phone or 'N/A' }}</p>
+            </div>
+        </div>
+        
+        <div class="address-grid" style="margin-top: 20px;">
+            <div class="address-box">
+                <h5>🏢 Billing Address</h5>
+                {% if delivery_data.customer.billing_address %}
+                <p>{{ delivery_data.customer.billing_address.street }}</p>
+                <p>{{ delivery_data.customer.billing_address.city }}, {{ delivery_data.customer.billing_address.state }} - {{ delivery_data.customer.billing_address.postal_code }}</p>
+                {% else %}
+                <p>Not specified</p>
+                {% endif %}
+            </div>
+            <div class="address-box">
+                <h5>📦 Delivery Address</h5>
+                {% if delivery_data.customer.delivery_address %}
+                <p>{{ delivery_data.customer.delivery_address.street }}</p>
+                <p>{{ delivery_data.customer.delivery_address.city }}, {{ delivery_data.customer.delivery_address.state }} - {{ delivery_data.customer.delivery_address.postal_code }}</p>
+                {% else %}
+                <p>Not specified</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Line Items -->
+    <div class="section-card">
+        <h4>📦 Delivered Items</h4>
+        <table class="line-items-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Item Code</th>
+                    <th>Description</th>
+                    <th>Ordered Qty</th>
+                    <th>Delivered Qty</th>
+                    <th>UoM</th>
+                    <th>Weight (kg)</th>
+                    <th>Batch</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in delivery_data.line_items %}
+                <tr>
+                    <td>{{ item.line_number }}</td>
+                    <td><strong>{{ item.item_code }}</strong></td>
+                    <td>{{ item.item_description or '-' }}</td>
+                    <td>{{ item.ordered_quantity }}</td>
+                    <td><strong>{{ item.delivered_quantity }}</strong></td>
+                    <td>{{ item.unit_of_measurement }}</td>
+                    <td>{{ item.total_weight }}</td>
+                    <td>{{ item.batch_number or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="totals-summary">
+            <div class="total-box">
+                <div class="value">{{ delivery_data.total_quantity }}</div>
+                <div class="label">Total Quantity</div>
+            </div>
+            <div class="total-box">
+                <div class="value">{{ delivery_data.total_weight }} kg</div>
+                <div class="label">Total Weight</div>
+            </div>
+            <div class="total-box">
+                <div class="value">{{ delivery_data.total_packages }}</div>
+                <div class="label">Total Packages</div>
+            </div>
+        </div>
+    </div>
+    
+    {% if delivery_data.remarks %}
+    <div class="section-card">
+        <h4>📝 Remarks</h4>
+        <p style="color: #546e7a;">{{ delivery_data.remarks }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="action-buttons">
+    <a href="/delivery/list" class="btn btn-secondary">← Back to List</a>
+    <button onclick="window.print()" class="btn btn-primary">🖨️ Print</button>
+    <a href="/invoice/create?delivery={{ delivery_data.delivery_number }}" class="btn btn-primary">🧾 Create Invoice</a>
+</div>
+{% endblock %}

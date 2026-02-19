@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Purchase Orders - ERP Purchase Order System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">Purchase Orders</h1>
+            <p class="page-subtitle">Manage your purchase orders</p>
+        </div>
+        <a href="/purchase-orders/create" class="btn btn-primary btn-lg">
+            <i class="bi bi-plus-lg"></i> Create PO
+        </a>
+    </div>
+</div>
+
+{% if current_status %}
+<div class="mb-3">
+    <span class="badge bg-info">Filtered by: {{ current_status }}</span>
+    <a href="/purchase-orders" class="btn btn-sm btn-outline-secondary">Clear Filter</a>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>All Purchase Orders ({{ pos|length }})</span>
+        <div class="btn-group" role="group">
+            {% for status in statuses %}
+                <a href="/purchase-orders?status={{ status }}" class="btn btn-sm btn-outline-secondary">
+                    {{ status }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>PO Number</th>
+                    <th>Vendor</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if pos %}
+                    {% for po in pos %}
+                        <tr>
+                            <td><strong><a href="/purchase-orders/{{ po.po_id }}">{{ po.po_number }}</a></strong></td>
+                            <td>{{ po.vendor_id[:8] }}...</td>
+                            <td><strong>${{ "%.2f"|format(po.total_amount) }}</strong></td>
+                            <td>
+                                <span class="status-badge status-{{ po.approval_status | lower }}">
+                                    {{ po.approval_status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if po.submitted_at %}
+                                    <small>{{ po.submitted_at.strftime('%Y-%m-%d') }}</small>
+                                {% else %}
+                                    <small class="text-muted">-</small>
+                                {% endif %}
+                            </td>
+                            <td><small>{{ po.created_at.strftime('%Y-%m-%d') }}</small></td>
+                            <td>
+                                <a href="/purchase-orders/{{ po.po_id }}" class="btn btn-sm btn-outline-primary">View</a>
+                                <a href="/purchase-orders/{{ po.po_id }}/timeline" class="btn btn-sm btn-outline-secondary">Timeline</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No purchase orders found. <a href="/purchase-orders/create">Create one</a>.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

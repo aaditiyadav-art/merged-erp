@@ -1,0 +1,72 @@
+{
+  "vendor_master": {
+    "vendor_name": "LabelPrint Solutions",
+    "vendor_code": "V003",
+    "corporate_address": {
+      "street": "5th Floor, Trade Centre, BKC",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "postal_code": "400051",
+      "country": "India"
+    },
+    "shipment_address": {
+      "street": "B-23, Andheri Industrial Estate",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "postal_code": "400093",
+      "country": "India"
+    },
+    "payment_terms": "Net 30",
+    "currency": "INR",
+    "tax_registration": {
+      "gstin": "27AABLP9012C3Z1",
+      "pan": "AABLP9012C"
+    },
+    "company_code": "NANDU01",
+    "plant_warehouse": "WH-HYD-001",
+    "purchasing_group": "PG-PKG",
+    "buyer": "Sunita Reddy"
+  },
+  "items": [
+    {
+      "item_code": "LBL-500-NA",
+      "description": "Shrink Sleeve Label 500ml - Nandu Aqua Brand",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 0.65,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "LBL-1000-NA",
+      "description": "Shrink Sleeve Label 1L - Nandu Aqua Brand",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 0.95,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "LBL-2000-NA",
+      "description": "Shrink Sleeve Label 2L - Nandu Aqua Brand",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 1.25,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "LBL-NECK-SL",
+      "description": "Neck Seal Label - Silver Hologram",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 0.40,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "LBL-BATCH",
+      "description": "Batch Code Thermal Labels (Roll of 1000)",
+      "unit_of_measurement": "ROLL",
+      "standard_cost": 250.00,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    }
+  ]
+}

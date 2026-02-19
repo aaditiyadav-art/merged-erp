@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}{{ po.po_number }} Details - ERP Purchase Order System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">{{ po.po_number }}</h1>
+            <p class="page-subtitle">Purchase Order Details</p>
+        </div>
+        <div>
+            <span class="status-badge status-{{ po.approval_status | lower }}">
+                {{ po.approval_status }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">Order Information</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="text-muted">PO Number</label>
+                        <p class="mb-3"><strong>{{ po.po_number }}</strong></p>
+                        
+                        <label class="text-muted">Total Amount</label>
+                        <p class="mb-3"><strong>${{ "%.2f"|format(po.total_amount) }}</strong></p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted">Status</label>
+                        <p class="mb-3">
+                            <span class="status-badge status-{{ po.approval_status | lower }}">
+                                {{ po.approval_status }}
+                            </span>
+                        </p>
+                        
+                        <label class="text-muted">Created</label>
+                        <p class="mb-0">{{ po.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                    </div>
+                </div>
+
+                {% if po.description %}
+                    <hr>
+                    <label class="text-muted">Description</label>
+                    <p>{{ po.description }}</p>
+                {% endif %}
+
+                {% if po.submitted_at %}
+                    <hr>
+                    <label class="text-muted">Submitted At</label>
+                    <p class="mb-1">{{ po.submitted_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                    <label class="text-muted">Submitted Via</label>
+                    <p class="mb-0"><span class="badge bg-info">{{ po.submitted_via }}</span></p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">Vendor Information</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="text-muted">Vendor Name</label>
+                        <p class="mb-3">
+                            <a href="/vendors/{{ vendor.vendor_id }}"><strong>{{ vendor.vendor_name }}</strong></a>
+                        </p>
+                        
+                        <label class="text-muted">Contact Person</label>
+                        <p class="mb-3">{{ vendor.contact_person or '-' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted">Email</label>
+                        <p class="mb-3">
+                            {% if vendor.email %}
+                                <a href="mailto:{{ vendor.email }}">{{ vendor.email }}</a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </p>
+                        
+                        <label class="text-muted">Phone</label>
+                        <p class="mb-0">{{ vendor.phone or '-' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Approval Workflow</div>
+            <div class="card-body">
+                {% if approvals %}
+                    {% for approval in approvals %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="mb-0">Level {{ approval.approval_level }}</h6>
+                                {% if approval.status == "APPROVED" %}
+                                    <span class="badge bg-success">APPROVED</span>
+                                {% elif approval.status == "REJECTED" %}
+                                    <span class="badge bg-danger">REJECTED</span>
+                                {% else %}
+                                    <span class="badge bg-warning">PENDING</span>
+                                {% endif %}
+                            </div>
+                            
+                            {% if approval.status == "APPROVED" %}
+                                <p class="mb-1 text-muted small">Approved by: {{ approval.approver_name or 'Unknown' }}</p>
+                                <p class="mb-1 text-muted small">At: {{ approval.approved_at.strftime('%Y-%m-%d %H:%M:%S') if approval.approved_at else '-' }}</p>
+                                {% if approval.comments %}
+                                    <p class="mb-0 text-muted small">Comments: {{ approval.comments }}</p>
+                                {% endif %}
+                            {% elif approval.status == "REJECTED" %}
+                                <p class="mb-1 text-muted small">Rejected by: {{ approval.approver_name or 'Unknown' }}</p>
+                                <p class="mb-1 text-muted small">At: {{ approval.approved_at.strftime('%Y-%m-%d %H:%M:%S') if approval.approved_at else '-' }}</p>
+                                {% if approval.comments %}
+                                    <p class="mb-0 text-muted small">Reason: {{ approval.comments }}</p>
+                                {% endif %}
+                            {% else %}
+                                <form method="POST" class="mt-2">
+                                    <div class="row g-2">
+                                        <div class="col-md-6">
+                                            <input type="text" class="form-control form-control-sm" name="approver_name" 
+                                                   placeholder="Your name" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" class="form-control form-control-sm" name="comments" 
+                                                   placeholder="Comments (optional)">
+                                        </div>
+                                    </div>
+                                    <div class="mt-2 btn-group btn-group-sm" role="group">
+                                        <button type="submit" formaction="/purchase-orders/{{ po.po_id }}/approve/{{ approval.approval_level }}" 
+                                                class="btn btn-success" onclick="return confirm('Approve this level?')">✓ Approve</button>
+                                        <button type="submit" formaction="/purchase-orders/{{ po.po_id }}/reject/{{ approval.approval_level }}" 
+                                                class="btn btn-danger" onclick="return confirm('Reject this level?')">✕ Reject</button>
+                                    </div>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">No approval records found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">Actions</div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if po.approval_status == "APPROVED" and not po.submitted_at %}
+                        <a href="/purchase-orders/{{ po.po_id }}/submit" class="btn btn-success btn-lg">
+                            Submit to Vendor
+                        </a>
+                    {% endif %}
+                    <a href="/purchase-orders/{{ po.po_id }}/timeline" class="btn btn-outline-primary btn-lg">
+                        View Timeline
+                    </a>
+                    <a href="/purchase-orders" class="btn btn-outline-secondary btn-lg">
+                        Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">PO Details</div>
+            <div class="card-body">
+                <label class="text-muted small">PO ID</label>
+                <p class="small font-monospace mb-2"><code>{{ po.po_id }}</code></p>
+                
+                <label class="text-muted small">Vendor ID</label>
+                <p class="small font-monospace"><code>{{ po.vendor_id }}</code></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

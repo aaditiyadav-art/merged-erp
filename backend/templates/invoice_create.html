@@ -1,0 +1,589 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Invoice - Nandu Aqua ERP{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        background: #f5f5f5;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .form-section h3 {
+        color: #1a5f7a;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #1a5f7a;
+    }
+    
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 15px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+        color: #37474f;
+    }
+    
+    .form-group input, .form-group select, .form-group textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+    
+    .form-group input:focus, .form-group select:focus {
+        border-color: #1a5f7a;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(26, 95, 122, 0.1);
+    }
+    
+    .address-display {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 12px;
+        font-size: 13px;
+        min-height: 80px;
+        color: #546e7a;
+    }
+    
+    .line-items-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+    
+    .line-items-table th {
+        background: #1a5f7a;
+        color: white;
+        padding: 12px 10px;
+        text-align: left;
+        font-size: 13px;
+    }
+    
+    .line-items-table td {
+        padding: 10px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .line-items-table input {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    
+    .line-items-table .calculated {
+        background: #e3f2fd;
+        font-weight: 500;
+        text-align: right;
+        padding-right: 15px;
+    }
+    
+    .add-line-btn {
+        margin-top: 15px;
+    }
+    
+    .remove-btn {
+        background: #ef5350;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    
+    .totals-section {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 30px;
+        margin-top: 20px;
+    }
+    
+    .totals-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .totals-table td {
+        padding: 10px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .totals-table td:last-child {
+        text-align: right;
+        font-weight: 500;
+    }
+    
+    .totals-table .grand-total td {
+        background: #e8f5e9;
+        font-size: 18px;
+        font-weight: bold;
+        color: #2e7d32;
+    }
+    
+    .button-group {
+        display: flex;
+        gap: 15px;
+        justify-content: flex-end;
+        margin-top: 30px;
+    }
+    
+    .tax-rates {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .tax-rate-btn {
+        padding: 5px 12px;
+        border: 2px solid #ddd;
+        background: white;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+    
+    .tax-rate-btn.active {
+        border-color: #1a5f7a;
+        background: #e3f2fd;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🧾 Create Invoice</h1>
+</div>
+
+<form id="invoiceForm" action="/invoice/submit" method="POST">
+    <!-- Customer & Delivery Selection -->
+    <div class="form-section">
+        <h3>📋 Reference Details</h3>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Customer *</label>
+                <select name="customer_id" id="customerSelect" required onchange="loadCustomerDetails()">
+                    <option value="">-- Select Customer --</option>
+                    {% for customer in customers %}
+                    <option value="{{ customer.customer_id }}" 
+                            {% if selected_customer == customer.customer_id %}selected{% endif %}>
+                        {{ customer.customer_name }} ({{ customer.customer_id }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Delivery Document (Optional)</label>
+                <select name="delivery_number" id="deliverySelect" onchange="loadDeliveryDetails()">
+                    <option value="">-- Select Delivery --</option>
+                    {% for delivery in deliveries %}
+                    <option value="{{ delivery.delivery_number }}"
+                            {% if selected_delivery == delivery.delivery_number %}selected{% endif %}>
+                        {{ delivery.delivery_number }} - {{ delivery.customer.customer_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Sales Order Reference</label>
+                <input type="text" name="sales_order_ref" id="salesOrderRef" placeholder="SO-XXXXXXXX">
+            </div>
+            <div class="form-group">
+                <label>Invoice Date *</label>
+                <input type="date" name="invoice_date" id="invoiceDate" required>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Customer Addresses -->
+    <div class="form-section">
+        <h3>📍 Customer Addresses</h3>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Billing Address</label>
+                <div class="address-display" id="billingAddress">
+                    Select a customer to view billing address
+                </div>
+                <input type="hidden" name="billing_address" id="billingAddressInput">
+            </div>
+            <div class="form-group">
+                <label>Shipping Address</label>
+                <div class="address-display" id="shippingAddress">
+                    Select a customer to view shipping address
+                </div>
+                <input type="hidden" name="shipping_address" id="shippingAddressInput">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Payment Terms -->
+    <div class="form-section">
+        <h3>💳 Payment Terms</h3>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Payment Terms *</label>
+                <select name="payment_terms" id="paymentTerms" required onchange="calculateDueDate()">
+                    <option value="NET-30">Net 30 Days</option>
+                    <option value="NET-15">Net 15 Days</option>
+                    <option value="NET-45">Net 45 Days</option>
+                    <option value="NET-60">Net 60 Days</option>
+                    <option value="IMMEDIATE">Immediate</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" name="due_date" id="dueDate" readonly>
+            </div>
+            <div class="form-group">
+                <label>Payment Method</label>
+                <select name="payment_method">
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Cheque">Cheque</option>
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Credit">Credit</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Line Items -->
+    <div class="form-section">
+        <h3>📦 Invoice Line Items</h3>
+        <table class="line-items-table" id="lineItemsTable">
+            <thead>
+                <tr>
+                    <th style="width: 50px;">#</th>
+                    <th style="width: 150px;">Item Code</th>
+                    <th>Description</th>
+                    <th style="width: 80px;">HSN</th>
+                    <th style="width: 80px;">Qty</th>
+                    <th style="width: 80px;">UoM</th>
+                    <th style="width: 100px;">Unit Price</th>
+                    <th style="width: 80px;">Discount%</th>
+                    <th style="width: 100px;">Tax Rate</th>
+                    <th style="width: 100px;">Line Total</th>
+                    <th style="width: 50px;"></th>
+                </tr>
+            </thead>
+            <tbody id="lineItemsBody">
+                <!-- Line items added dynamically -->
+            </tbody>
+        </table>
+        <button type="button" class="btn btn-secondary add-line-btn" onclick="addLineItem()">
+            + Add Line Item
+        </button>
+    </div>
+    
+    <!-- Totals -->
+    <div class="form-section">
+        <h3>💰 Invoice Totals</h3>
+        <div class="totals-section">
+            <div class="form-group">
+                <label>Notes / Terms & Conditions</label>
+                <textarea name="notes" rows="4" placeholder="Payment instructions, terms, etc."></textarea>
+            </div>
+            <table class="totals-table">
+                <tr>
+                    <td>Subtotal</td>
+                    <td id="subtotalDisplay">₹0.00</td>
+                </tr>
+                <tr>
+                    <td>Total Discount</td>
+                    <td id="discountDisplay">-₹0.00</td>
+                </tr>
+                <tr>
+                    <td>Taxable Amount</td>
+                    <td id="taxableDisplay">₹0.00</td>
+                </tr>
+                <tr>
+                    <td>CGST</td>
+                    <td id="cgstDisplay">₹0.00</td>
+                </tr>
+                <tr>
+                    <td>SGST</td>
+                    <td id="sgstDisplay">₹0.00</td>
+                </tr>
+                <tr class="grand-total">
+                    <td>Grand Total</td>
+                    <td id="grandTotalDisplay">₹0.00</td>
+                </tr>
+            </table>
+        </div>
+        <input type="hidden" name="subtotal" id="subtotalInput">
+        <input type="hidden" name="total_discount" id="discountInput">
+        <input type="hidden" name="taxable_amount" id="taxableInput">
+        <input type="hidden" name="cgst" id="cgstInput">
+        <input type="hidden" name="sgst" id="sgstInput">
+        <input type="hidden" name="grand_total" id="grandTotalInput">
+        <input type="hidden" name="line_items" id="lineItemsInput">
+    </div>
+    
+    <div class="button-group">
+        <a href="/invoice/list" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Create Invoice</button>
+    </div>
+</form>
+
+<script>
+let lineItemCount = 0;
+const taxRates = {
+    'GST-5': 5,
+    'GST-12': 12,
+    'GST-18': 18,
+    'GST-28': 28,
+    'EXEMPT': 0
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Set today's date
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('invoiceDate').value = today;
+    calculateDueDate();
+    
+    // Add first line item
+    addLineItem();
+    
+    // Load customer if pre-selected
+    if (document.getElementById('customerSelect').value) {
+        loadCustomerDetails();
+    }
+    
+    // Load delivery if pre-selected
+    if (document.getElementById('deliverySelect').value) {
+        loadDeliveryDetails();
+    }
+});
+
+function loadCustomerDetails() {
+    const customerId = document.getElementById('customerSelect').value;
+    if (!customerId) {
+        document.getElementById('billingAddress').textContent = 'Select a customer to view billing address';
+        document.getElementById('shippingAddress').textContent = 'Select a customer to view shipping address';
+        return;
+    }
+    
+    fetch(`/api/customer/${customerId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.billing_address) {
+                const billing = data.billing_address;
+                const billingText = `${billing.line1}\n${billing.line2 || ''}\n${billing.city}, ${billing.state} - ${billing.pincode}`;
+                document.getElementById('billingAddress').textContent = billingText;
+                document.getElementById('billingAddressInput').value = JSON.stringify(billing);
+            }
+            if (data.shipping_address) {
+                const shipping = data.shipping_address;
+                const shippingText = `${shipping.line1}\n${shipping.line2 || ''}\n${shipping.city}, ${shipping.state} - ${shipping.pincode}`;
+                document.getElementById('shippingAddress').textContent = shippingText;
+                document.getElementById('shippingAddressInput').value = JSON.stringify(shipping);
+            }
+        })
+        .catch(error => console.error('Error loading customer:', error));
+}
+
+function loadDeliveryDetails() {
+    const deliveryNumber = document.getElementById('deliverySelect').value;
+    if (!deliveryNumber) return;
+    
+    fetch(`/api/delivery/${deliveryNumber}`)
+        .then(response => response.json())
+        .then(data => {
+            // Auto-populate customer
+            if (data.customer && data.customer.customer_id) {
+                document.getElementById('customerSelect').value = data.customer.customer_id;
+                loadCustomerDetails();
+            }
+            
+            // Auto-populate sales order reference
+            if (data.sales_order_ref) {
+                document.getElementById('salesOrderRef').value = data.sales_order_ref;
+            }
+            
+            // Clear existing line items and add from delivery
+            document.getElementById('lineItemsBody').innerHTML = '';
+            lineItemCount = 0;
+            
+            if (data.line_items && data.line_items.length > 0) {
+                data.line_items.forEach(item => {
+                    addLineItem(item);
+                });
+            }
+        })
+        .catch(error => console.error('Error loading delivery:', error));
+}
+
+function addLineItem(itemData = null) {
+    lineItemCount++;
+    const tbody = document.getElementById('lineItemsBody');
+    const row = document.createElement('tr');
+    row.id = `line_${lineItemCount}`;
+    
+    row.innerHTML = `
+        <td>${lineItemCount}</td>
+        <td><input type="text" name="item_code_${lineItemCount}" value="${itemData?.item_code || ''}" onchange="calculateTotals()"></td>
+        <td><input type="text" name="description_${lineItemCount}" value="${itemData?.description || ''}"></td>
+        <td><input type="text" name="hsn_${lineItemCount}" value="${itemData?.hsn_code || ''}"></td>
+        <td><input type="number" name="quantity_${lineItemCount}" value="${itemData?.delivered_quantity || itemData?.quantity || 1}" min="1" onchange="calculateLineTotal(${lineItemCount})"></td>
+        <td><input type="text" name="uom_${lineItemCount}" value="${itemData?.unit_of_measurement || 'EA'}"></td>
+        <td><input type="number" name="unit_price_${lineItemCount}" value="${itemData?.unit_price || 0}" step="0.01" onchange="calculateLineTotal(${lineItemCount})"></td>
+        <td><input type="number" name="discount_${lineItemCount}" value="${itemData?.discount_percentage || 0}" min="0" max="100" onchange="calculateLineTotal(${lineItemCount})"></td>
+        <td>
+            <select name="tax_rate_${lineItemCount}" onchange="calculateLineTotal(${lineItemCount})">
+                <option value="GST-18" ${itemData?.tax_rate === 'GST-18' ? 'selected' : ''}>GST 18%</option>
+                <option value="GST-5" ${itemData?.tax_rate === 'GST-5' ? 'selected' : ''}>GST 5%</option>
+                <option value="GST-12" ${itemData?.tax_rate === 'GST-12' ? 'selected' : ''}>GST 12%</option>
+                <option value="GST-28" ${itemData?.tax_rate === 'GST-28' ? 'selected' : ''}>GST 28%</option>
+                <option value="EXEMPT" ${itemData?.tax_rate === 'EXEMPT' ? 'selected' : ''}>Exempt</option>
+            </select>
+        </td>
+        <td class="calculated" id="line_total_${lineItemCount}">₹0.00</td>
+        <td><button type="button" class="remove-btn" onclick="removeLineItem(${lineItemCount})">×</button></td>
+    `;
+    
+    tbody.appendChild(row);
+    calculateLineTotal(lineItemCount);
+}
+
+function removeLineItem(lineNum) {
+    const row = document.getElementById(`line_${lineNum}`);
+    if (row) {
+        row.remove();
+        calculateTotals();
+    }
+}
+
+function calculateLineTotal(lineNum) {
+    const qty = parseFloat(document.querySelector(`[name="quantity_${lineNum}"]`)?.value) || 0;
+    const price = parseFloat(document.querySelector(`[name="unit_price_${lineNum}"]`)?.value) || 0;
+    const discountPct = parseFloat(document.querySelector(`[name="discount_${lineNum}"]`)?.value) || 0;
+    
+    const subtotal = qty * price;
+    const discount = subtotal * (discountPct / 100);
+    const taxable = subtotal - discount;
+    
+    document.getElementById(`line_total_${lineNum}`).textContent = `₹${taxable.toFixed(2)}`;
+    calculateTotals();
+}
+
+function calculateTotals() {
+    let subtotal = 0;
+    let totalDiscount = 0;
+    let taxable = 0;
+    let totalCGST = 0;
+    let totalSGST = 0;
+    
+    const rows = document.querySelectorAll('#lineItemsBody tr');
+    
+    rows.forEach(row => {
+        const lineNum = row.id.split('_')[1];
+        const qty = parseFloat(document.querySelector(`[name="quantity_${lineNum}"]`)?.value) || 0;
+        const price = parseFloat(document.querySelector(`[name="unit_price_${lineNum}"]`)?.value) || 0;
+        const discountPct = parseFloat(document.querySelector(`[name="discount_${lineNum}"]`)?.value) || 0;
+        const taxRateKey = document.querySelector(`[name="tax_rate_${lineNum}"]`)?.value || 'GST-18';
+        const taxRate = taxRates[taxRateKey] || 18;
+        
+        const lineSubtotal = qty * price;
+        const lineDiscount = lineSubtotal * (discountPct / 100);
+        const lineTaxable = lineSubtotal - lineDiscount;
+        const lineTax = lineTaxable * (taxRate / 100);
+        
+        subtotal += lineSubtotal;
+        totalDiscount += lineDiscount;
+        taxable += lineTaxable;
+        totalCGST += lineTax / 2;
+        totalSGST += lineTax / 2;
+    });
+    
+    const grandTotal = taxable + totalCGST + totalSGST;
+    
+    document.getElementById('subtotalDisplay').textContent = `₹${subtotal.toFixed(2)}`;
+    document.getElementById('discountDisplay').textContent = `-₹${totalDiscount.toFixed(2)}`;
+    document.getElementById('taxableDisplay').textContent = `₹${taxable.toFixed(2)}`;
+    document.getElementById('cgstDisplay').textContent = `₹${totalCGST.toFixed(2)}`;
+    document.getElementById('sgstDisplay').textContent = `₹${totalSGST.toFixed(2)}`;
+    document.getElementById('grandTotalDisplay').textContent = `₹${grandTotal.toFixed(2)}`;
+    
+    // Update hidden inputs
+    document.getElementById('subtotalInput').value = subtotal.toFixed(2);
+    document.getElementById('discountInput').value = totalDiscount.toFixed(2);
+    document.getElementById('taxableInput').value = taxable.toFixed(2);
+    document.getElementById('cgstInput').value = totalCGST.toFixed(2);
+    document.getElementById('sgstInput').value = totalSGST.toFixed(2);
+    document.getElementById('grandTotalInput').value = grandTotal.toFixed(2);
+}
+
+function calculateDueDate() {
+    const invoiceDate = document.getElementById('invoiceDate').value;
+    const terms = document.getElementById('paymentTerms').value;
+    
+    if (!invoiceDate) return;
+    
+    const date = new Date(invoiceDate);
+    let days = 30;
+    
+    switch(terms) {
+        case 'NET-15': days = 15; break;
+        case 'NET-30': days = 30; break;
+        case 'NET-45': days = 45; break;
+        case 'NET-60': days = 60; break;
+        case 'IMMEDIATE': days = 0; break;
+    }
+    
+    date.setDate(date.getDate() + days);
+    document.getElementById('dueDate').value = date.toISOString().split('T')[0];
+}
+
+// Collect line items before form submit
+document.getElementById('invoiceForm').addEventListener('submit', function(e) {
+    const lineItems = [];
+    const rows = document.querySelectorAll('#lineItemsBody tr');
+    
+    rows.forEach(row => {
+        const lineNum = row.id.split('_')[1];
+        const qty = parseFloat(document.querySelector(`[name="quantity_${lineNum}"]`)?.value) || 0;
+        const price = parseFloat(document.querySelector(`[name="unit_price_${lineNum}"]`)?.value) || 0;
+        const discountPct = parseFloat(document.querySelector(`[name="discount_${lineNum}"]`)?.value) || 0;
+        const taxRateKey = document.querySelector(`[name="tax_rate_${lineNum}"]`)?.value || 'GST-18';
+        const taxRate = taxRates[taxRateKey] || 18;
+        
+        const lineSubtotal = qty * price;
+        const lineDiscount = lineSubtotal * (discountPct / 100);
+        const lineTaxable = lineSubtotal - lineDiscount;
+        const lineTax = lineTaxable * (taxRate / 100);
+        
+        lineItems.push({
+            line_number: lineItems.length + 1,
+            item_code: document.querySelector(`[name="item_code_${lineNum}"]`)?.value || '',
+            description: document.querySelector(`[name="description_${lineNum}"]`)?.value || '',
+            hsn_code: document.querySelector(`[name="hsn_${lineNum}"]`)?.value || '',
+            quantity: qty,
+            unit_of_measurement: document.querySelector(`[name="uom_${lineNum}"]`)?.value || 'EA',
+            unit_price: price,
+            discount_percentage: discountPct,
+            discount_amount: lineDiscount,
+            tax_rate: taxRateKey,
+            tax_amount: lineTax,
+            cgst: lineTax / 2,
+            sgst: lineTax / 2,
+            line_total: lineTaxable + lineTax
+        });
+    });
+    
+    document.getElementById('lineItemsInput').value = JSON.stringify(lineItems);
+});
+</script>
+{% endblock %}

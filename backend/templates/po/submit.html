@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Submit PO - ERP Purchase Order System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Submit Purchase Order</h1>
+    <p class="page-subtitle">{{ po.po_number }} - Send to vendor</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">PO Summary</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="text-muted">PO Number</label>
+                        <p class="mb-3"><strong>{{ po.po_number }}</strong></p>
+                        
+                        <label class="text-muted">Amount</label>
+                        <p class="mb-0"><strong>${{ "%.2f"|format(po.total_amount) }}</strong></p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted">Vendor</label>
+                        <p class="mb-3"><strong>{{ vendor.vendor_name }}</strong></p>
+                        
+                        <label class="text-muted">Status</label>
+                        <p class="mb-0">
+                            <span class="badge bg-success">{{ po.approval_status }}</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">Vendor Contact Information</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="text-muted">Contact Person</label>
+                        <p class="mb-3">{{ vendor.contact_person or 'Not specified' }}</p>
+                        
+                        <label class="text-muted">Email</label>
+                        <p class="mb-0">
+                            {% if vendor.email %}
+                                <a href="mailto:{{ vendor.email }}">{{ vendor.email }}</a>
+                            {% else %}
+                                Not specified
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted">Phone</label>
+                        <p class="mb-3">{{ vendor.phone or 'Not specified' }}</p>
+                        
+                        <label class="text-muted">Communication Method</label>
+                        <p class="mb-0">
+                            <span class="badge bg-info">{{ vendor.communication_method }}</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Submit PO</div>
+            <div class="card-body">
+                <form method="POST" novalidate>
+                    <div class="alert alert-info">
+                        <strong>Submission Method:</strong> {{ vendor.communication_method }}
+                        <br>
+                        {% if vendor.communication_method == "Email" %}
+                            <small>PO will be logged as sent to {{ vendor.email }}</small>
+                        {% else %}
+                            <small>PO will be submitted to vendor's EDI system</small>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-check">
+                            <input type="checkbox" class="form-check-input" name="confirm_submit" required>
+                            <span class="form-check-label">
+                                I confirm this PO is ready for submission to the vendor
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="form-group mt-4">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            Submit Purchase Order
+                        </button>
+                        <a href="/purchase-orders/{{ po.po_id }}" class="btn btn-outline-secondary btn-lg ms-2">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Submission Checklist</div>
+            <div class="card-body">
+                <div class="form-check mb-2">
+                    <input type="checkbox" class="form-check-input" id="check1" checked disabled>
+                    <label class="form-check-label" for="check1">
+                        PO is fully approved
+                    </label>
+                </div>
+                <div class="form-check mb-2">
+                    <input type="checkbox" class="form-check-input" id="check2" checked disabled>
+                    <label class="form-check-label" for="check2">
+                        Vendor information verified
+                    </label>
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="check3" checked disabled>
+                    <label class="form-check-label" for="check3">
+                        Communication method selected
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Manager Login - Nandu Aqua ERP{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-container {
+        max-width: 450px;
+        margin: 60px auto;
+    }
+    
+    .login-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        padding: 40px;
+        text-align: center;
+    }
+    
+    .login-icon {
+        font-size: 60px;
+        margin-bottom: 20px;
+    }
+    
+    .login-title {
+        color: #0277bd;
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .login-subtitle {
+        color: #78909c;
+        font-size: 14px;
+        margin-bottom: 30px;
+    }
+    
+    .form-group {
+        text-align: left;
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #37474f;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #0288d1;
+        box-shadow: 0 0 0 3px rgba(2, 136, 209, 0.1);
+    }
+    
+    .btn-login {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #0277bd 0%, #0288d1 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+    }
+    
+    .btn-login:hover {
+        background: linear-gradient(135deg, #01579b 0%, #0277bd 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(2, 119, 189, 0.4);
+    }
+    
+    .alert-error {
+        background: #ffebee;
+        color: #c62828;
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border: 1px solid #ef9a9a;
+        text-align: center;
+    }
+    
+    .credentials-hint {
+        margin-top: 25px;
+        padding: 15px;
+        background: #e3f2fd;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #1565c0;
+    }
+    
+    .credentials-hint strong {
+        display: block;
+        margin-bottom: 5px;
+    }
+    
+    .back-link {
+        margin-top: 20px;
+    }
+    
+    .back-link a {
+        color: #0288d1;
+        text-decoration: none;
+        font-size: 14px;
+    }
+    
+    .back-link a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-icon">🔐</div>
+        <h1 class="login-title">Manager Login</h1>
+        <p class="login-subtitle">Access the dashboard to manage document statuses</p>
+        
+        {% if error %}
+        <div class="alert-error">
+            ⚠️ {{ error }}
+        </div>
+        {% endif %}
+        
+        <form method="POST" action="{{ url_for('manager_login') }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" class="form-control" 
+                       placeholder="Enter username" required autofocus>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" 
+                       placeholder="Enter password" required>
+            </div>
+            
+            <button type="submit" class="btn-login">
+                Login to Dashboard
+            </button>
+        </form>
+        
+        <div class="credentials-hint">
+            <strong>Demo Credentials:</strong>
+            Username: <code>admin</code> | Password: <code>admin123</code><br>
+            Username: <code>manager</code> | Password: <code>manager123</code>
+        </div>
+        
+        <div class="back-link">
+            <a href="{{ url_for('home') }}">← Back to Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

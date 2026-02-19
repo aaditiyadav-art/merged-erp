@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}About - Nandu Aqua ERP{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>ℹ️ About Nandu Aqua ERP System</h2>
+    </div>
+    
+    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 20px;">
+        This ERP module is designed specifically for <strong>Nandu Aqua Pvt Ltd</strong>, 
+        a leading mineral water bottle manufacturing company based in Bengaluru, India.
+    </p>
+    
+    <h3 style="color: #0277bd; margin: 25px 0 15px;">🎯 Purpose</h3>
+    <p style="color: #546e7a; line-height: 1.8;">
+        The Purchase Order (PO) module streamlines the procurement process by enabling efficient 
+        management of vendor relationships and purchase transactions for raw materials, packaging 
+        supplies, and other operational needs.
+    </p>
+    
+    <h3 style="color: #0277bd; margin: 25px 0 15px;">📋 Features</h3>
+    <ul style="color: #546e7a; line-height: 2; padding-left: 25px;">
+        <li>Vendor master data management with JSON-based storage</li>
+        <li>Item catalog management per vendor</li>
+        <li>Interactive PO creation workflow</li>
+        <li>Automated PO number generation</li>
+        <li>Transaction tracking and storage</li>
+    </ul>
+    
+    <h3 style="color: #0277bd; margin: 25px 0 15px;">🏢 Company Details</h3>
+    <div class="detail-row">
+        <div class="detail-item">
+            <label>Company Name</label>
+            <p>Nandu Aqua Pvt Ltd</p>
+        </div>
+        <div class="detail-item">
+            <label>Industry</label>
+            <p>Mineral Water Manufacturing</p>
+        </div>
+        <div class="detail-item">
+            <label>Headquarters</label>
+            <p>Bengaluru, Karnataka, India</p>
+        </div>
+        <div class="detail-item">
+            <label>Products</label>
+            <p>Packaged Drinking Water (500ml, 1L, 2L)</p>
+        </div>
+    </div>
+    
+    <h3 style="color: #0277bd; margin: 25px 0 15px;">💻 Technical Stack</h3>
+    <div class="detail-row">
+        <div class="detail-item">
+            <label>Backend</label>
+            <p>Python Flask</p>
+        </div>
+        <div class="detail-item">
+            <label>Frontend</label>
+            <p>HTML5, CSS3, JavaScript</p>
+        </div>
+        <div class="detail-item">
+            <label>Database</label>
+            <p>JSON File Storage</p>
+        </div>
+        <div class="detail-item">
+            <label>Version</label>
+            <p>1.0.0</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

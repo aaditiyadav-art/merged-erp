@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice {{ invoice.invoice_number }} - Nandu Aqua</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #333;
+            background: #fff;
+        }
+        
+        .invoice-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+        
+        /* Header */
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 3px solid #1a5f7a;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .company-info h1 {
+            color: #1a5f7a;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .company-info p {
+            color: #666;
+            font-size: 11px;
+        }
+        
+        .invoice-title {
+            text-align: right;
+        }
+        
+        .invoice-title h2 {
+            color: #1a5f7a;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .invoice-number {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        /* Meta Info */
+        .invoice-meta {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+        }
+        
+        .meta-item label {
+            font-size: 10px;
+            color: #666;
+            text-transform: uppercase;
+            display: block;
+        }
+        
+        .meta-item span {
+            font-weight: 600;
+            font-size: 13px;
+        }
+        
+        /* Addresses */
+        .addresses {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .address-box {
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+        }
+        
+        .address-box h4 {
+            color: #1a5f7a;
+            font-size: 11px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .address-box .name {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .address-box p {
+            color: #555;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        
+        .gstin {
+            margin-top: 8px;
+            font-size: 11px;
+            color: #1a5f7a;
+        }
+        
+        /* Line Items Table */
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        
+        .items-table th {
+            background: #1a5f7a;
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        
+        .items-table th.text-right,
+        .items-table td.text-right {
+            text-align: right;
+        }
+        
+        .items-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 12px;
+        }
+        
+        .items-table tbody tr:nth-child(even) {
+            background: #fafafa;
+        }
+        
+        /* Totals */
+        .totals-section {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 30px;
+        }
+        
+        .totals-table {
+            width: 300px;
+            border-collapse: collapse;
+        }
+        
+        .totals-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 12px;
+        }
+        
+        .totals-table td:last-child {
+            text-align: right;
+            font-weight: 500;
+        }
+        
+        .totals-table .grand-total td {
+            background: #e8f5e9;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2e7d32;
+            border-bottom: 3px solid #4caf50;
+        }
+        
+        .amount-words {
+            background: #f5f5f5;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            font-size: 11px;
+        }
+        
+        .amount-words strong {
+            color: #1a5f7a;
+        }
+        
+        /* Bank Details */
+        .bank-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .bank-box, .notes-box {
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+        }
+        
+        .bank-box h4, .notes-box h4 {
+            color: #1a5f7a;
+            font-size: 11px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .bank-info p {
+            font-size: 11px;
+            margin-bottom: 3px;
+        }
+        
+        .bank-info p strong {
+            display: inline-block;
+            width: 120px;
+        }
+        
+        /* Footer */
+        .invoice-footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 10px;
+        }
+        
+        .signature-section {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 50px;
+            padding-top: 20px;
+        }
+        
+        .signature-box {
+            text-align: center;
+            width: 200px;
+        }
+        
+        .signature-line {
+            border-top: 1px solid #333;
+            margin-top: 50px;
+            padding-top: 5px;
+            font-size: 11px;
+        }
+        
+        @media print {
+            body {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+            
+            .invoice-container {
+                padding: 0;
+            }
+            
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="invoice-container">
+        <div class="invoice-header">
+            <div class="company-info">
+                <h1>💧 Nandu Aqua</h1>
+                <p>Premium Mineral Water Solutions</p>
+                <p>Plot 45, Industrial Estate, Bangalore - 560058</p>
+                <p>GSTIN: 29AABCU9603R1ZM | PAN: AABCU9603R</p>
+            </div>
+            <div class="invoice-title">
+                <h2>TAX INVOICE</h2>
+                <div class="invoice-number">{{ invoice.invoice_number }}</div>
+            </div>
+        </div>
+        
+        <div class="invoice-meta">
+            <div class="meta-item">
+                <label>Invoice Date</label>
+                <span>{{ invoice.invoice_date }}</span>
+            </div>
+            <div class="meta-item">
+                <label>Due Date</label>
+                <span>{{ invoice.payment_terms.due_date }}</span>
+            </div>
+            <div class="meta-item">
+                <label>Payment Terms</label>
+                <span>{{ invoice.payment_terms.terms }}</span>
+            </div>
+            <div class="meta-item">
+                <label>Status</label>
+                <span>{{ invoice.status }}</span>
+            </div>
+        </div>
+        
+        <div class="addresses">
+            <div class="address-box">
+                <h4>Bill To</h4>
+                <div class="name">{{ invoice.customer.customer_name }}</div>
+                {% if invoice.billing_address %}
+                <p>
+                    {{ invoice.billing_address.line1 }}<br>
+                    {% if invoice.billing_address.line2 %}{{ invoice.billing_address.line2 }}<br>{% endif %}
+                    {{ invoice.billing_address.city }}, {{ invoice.billing_address.state }} - {{ invoice.billing_address.pincode }}
+                </p>
+                {% endif %}
+                {% if invoice.customer.gstin %}
+                <p class="gstin">GSTIN: {{ invoice.customer.gstin }}</p>
+                {% endif %}
+            </div>
+            <div class="address-box">
+                <h4>Ship To</h4>
+                <div class="name">{{ invoice.customer.customer_name }}</div>
+                {% if invoice.shipping_address %}
+                <p>
+                    {{ invoice.shipping_address.line1 }}<br>
+                    {% if invoice.shipping_address.line2 %}{{ invoice.shipping_address.line2 }}<br>{% endif %}
+                    {{ invoice.shipping_address.city }}, {{ invoice.shipping_address.state }} - {{ invoice.shipping_address.pincode }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th style="width: 40px;">#</th>
+                    <th style="width: 100px;">Item Code</th>
+                    <th>Description</th>
+                    <th style="width: 70px;">HSN</th>
+                    <th style="width: 50px;" class="text-right">Qty</th>
+                    <th style="width: 50px;">UoM</th>
+                    <th style="width: 80px;" class="text-right">Rate</th>
+                    <th style="width: 60px;" class="text-right">Disc%</th>
+                    <th style="width: 80px;" class="text-right">Tax</th>
+                    <th style="width: 90px;" class="text-right">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in invoice.line_items %}
+                <tr>
+                    <td>{{ item.line_number }}</td>
+                    <td>{{ item.item_code }}</td>
+                    <td>{{ item.description }}</td>
+                    <td>{{ item.hsn_code }}</td>
+                    <td class="text-right">{{ item.quantity }}</td>
+                    <td>{{ item.unit_of_measurement }}</td>
+                    <td class="text-right">₹{{ "{:,.2f}".format(item.unit_price) }}</td>
+                    <td class="text-right">{{ item.discount_percentage }}%</td>
+                    <td class="text-right">{{ item.tax_rate }}</td>
+                    <td class="text-right"><strong>₹{{ "{:,.2f}".format(item.line_total) }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="totals-section">
+            <table class="totals-table">
+                <tr>
+                    <td>Subtotal</td>
+                    <td>₹{{ "{:,.2f}".format(invoice.totals.subtotal) }}</td>
+                </tr>
+                <tr>
+                    <td>Discount</td>
+                    <td>-₹{{ "{:,.2f}".format(invoice.totals.total_discount) }}</td>
+                </tr>
+                <tr>
+                    <td>Taxable Amount</td>
+                    <td>₹{{ "{:,.2f}".format(invoice.totals.taxable_amount) }}</td>
+                </tr>
+                <tr>
+                    <td>CGST</td>
+                    <td>₹{{ "{:,.2f}".format(invoice.totals.cgst) }}</td>
+                </tr>
+                <tr>
+                    <td>SGST</td>
+                    <td>₹{{ "{:,.2f}".format(invoice.totals.sgst) }}</td>
+                </tr>
+                <tr class="grand-total">
+                    <td>Grand Total</td>
+                    <td>₹{{ "{:,.2f}".format(invoice.totals.grand_total) }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div class="amount-words">
+            <strong>Amount in Words:</strong> Rupees {{ amount_in_words }} Only
+        </div>
+        
+        <div class="bank-details">
+            <div class="bank-box">
+                <h4>Bank Details</h4>
+                <div class="bank-info">
+                    <p><strong>Bank Name:</strong> State Bank of India</p>
+                    <p><strong>Account Name:</strong> Nandu Aqua Pvt Ltd</p>
+                    <p><strong>Account Number:</strong> 38726451098</p>
+                    <p><strong>IFSC Code:</strong> SBIN0012345</p>
+                    <p><strong>Branch:</strong> Bangalore Main Branch</p>
+                </div>
+            </div>
+            <div class="notes-box">
+                <h4>Terms & Conditions</h4>
+                <p style="font-size: 10px; color: #666;">
+                    {% if invoice.notes %}
+                    {{ invoice.notes }}
+                    {% else %}
+                    1. Payment is due within the specified terms.<br>
+                    2. Late payments may incur interest charges.<br>
+                    3. Goods once sold will not be taken back.<br>
+                    4. Subject to Bangalore jurisdiction.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        
+        <div class="signature-section">
+            <div class="signature-box">
+                <div class="signature-line">Customer Signature</div>
+            </div>
+            <div class="signature-box">
+                <div class="signature-line">For Nandu Aqua<br>Authorized Signatory</div>
+            </div>
+        </div>
+        
+        <div class="invoice-footer">
+            <p>This is a computer generated invoice.</p>
+            <p>Thank you for your business!</p>
+        </div>
+    </div>
+    
+    <div class="no-print" style="text-align: center; margin: 20px;">
+        <button onclick="window.print()" style="padding: 10px 30px; font-size: 16px; cursor: pointer;">
+            🖨️ Print Invoice
+        </button>
+        <button onclick="window.close()" style="padding: 10px 30px; font-size: 16px; cursor: pointer; margin-left: 10px;">
+            ✖️ Close
+        </button>
+    </div>
+</body>
+</html>

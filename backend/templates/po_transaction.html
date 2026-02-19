@@ -1,0 +1,1025 @@
+{% extends 'base.html' %}
+
+{% block title %}Line Items & Pricing - Nandu Aqua ERP{% endblock %}
+
+{% block extra_css %}
+<style>
+    .step-indicator {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 30px;
+    }
+    
+    .step {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .step-number {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: white;
+    }
+    
+    .step-number.completed { background: #4caf50; }
+    .step-number.active { background: #0288d1; }
+    .step-number.inactive { background: #b0bec5; }
+    
+    .step-line {
+        width: 80px;
+        height: 3px;
+        background: #b0bec5;
+        margin: 0 10px;
+    }
+    .step-line.completed { background: #4caf50; }
+    
+    .header-summary {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+    
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+    }
+    
+    .summary-item {
+        background: white;
+        padding: 12px;
+        border-radius: 6px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .summary-item label {
+        font-size: 10px;
+        color: #78909c;
+        text-transform: uppercase;
+        display: block;
+    }
+    
+    .summary-item p {
+        font-size: 13px;
+        color: #1565c0;
+        font-weight: 600;
+        margin-top: 4px;
+    }
+    
+    /* Line Item Card Style */
+    .line-items-container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .line-item-card {
+        background: #f8f9fa;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 20px;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+    
+    .line-item-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border-color: #0288d1;
+    }
+    
+    .line-item-card.has-item {
+        background: #ffffff;
+        border-left: 4px solid #4caf50;
+    }
+    
+    .line-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px dashed #e0e0e0;
+    }
+    
+    .line-number-badge {
+        background: #0288d1;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 14px;
+    }
+    
+    .line-amount-display {
+        background: #e8f5e9;
+        color: #2e7d32;
+        padding: 8px 15px;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 16px;
+    }
+    
+    .btn-remove-line {
+        background: #ffebee;
+        color: #c62828;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.3s;
+    }
+    
+    .btn-remove-line:hover {
+        background: #f44336;
+        color: white;
+    }
+    
+    .line-item-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
+        gap: 15px;
+        align-items: end;
+    }
+    
+    .line-item-grid-row2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 15px;
+        align-items: end;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px dashed #e0e0e0;
+    }
+    
+    .line-item-grid .form-group,
+    .line-item-grid-row2 .form-group {
+        margin-bottom: 0;
+    }
+    
+    .line-item-grid label,
+    .line-item-grid-row2 label {
+        font-size: 11px;
+        color: #546e7a;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+        display: block;
+    }
+    
+    .line-item-grid input,
+    .line-item-grid select,
+    .line-item-grid-row2 input,
+    .line-item-grid-row2 select {
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        width: 100%;
+        background: white;
+    }
+    
+    .line-item-grid input:focus,
+    .line-item-grid select:focus,
+    .line-item-grid-row2 input:focus,
+    .line-item-grid-row2 select:focus {
+        outline: none;
+        border-color: #0288d1;
+        box-shadow: 0 0 0 3px rgba(2, 136, 209, 0.1);
+    }
+    
+    .line-item-grid input[readonly],
+    .line-item-grid-row2 input[readonly] {
+        background: #f5f5f5;
+        color: #78909c;
+    }
+    
+    /* Schedule Lines Styles */
+    .schedule-lines-section {
+        margin-top: 15px;
+        padding: 15px;
+        background: #fff8e1;
+        border-radius: 8px;
+        border: 1px dashed #ffb300;
+    }
+    
+    .schedule-lines-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .schedule-lines-header h5 {
+        color: #f57c00;
+        margin: 0;
+        font-size: 14px;
+    }
+    
+    .btn-add-schedule {
+        background: #ff9800;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        transition: all 0.3s;
+    }
+    
+    .btn-add-schedule:hover {
+        background: #f57c00;
+    }
+    
+    .schedule-lines-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+    
+    .schedule-lines-table th {
+        background: #ffe082;
+        color: #e65100;
+        padding: 8px 10px;
+        text-align: left;
+        font-size: 11px;
+        text-transform: uppercase;
+    }
+    
+    .schedule-lines-table td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #ffe0b2;
+    }
+    
+    .schedule-lines-table input {
+        padding: 6px 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 13px;
+        width: 100%;
+    }
+    
+    .schedule-lines-table input:focus {
+        outline: none;
+        border-color: #ff9800;
+    }
+    
+    .btn-remove-schedule {
+        background: #ffebee;
+        color: #c62828;
+        border: none;
+        padding: 4px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 11px;
+    }
+    
+    .btn-remove-schedule:hover {
+        background: #f44336;
+        color: white;
+    }
+    
+    .schedule-summary {
+        margin-top: 10px;
+        padding: 8px 12px;
+        background: #e8f5e9;
+        border-radius: 4px;
+        font-size: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .schedule-summary.error {
+        background: #ffebee;
+        color: #c62828;
+    }
+    
+    .schedule-summary.valid {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+    
+    .btn-add-item {
+        background: linear-gradient(135deg, #4caf50 0%, #43a047 100%);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s;
+    }
+    
+    .btn-add-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #78909c;
+    }
+    
+    .empty-state .icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+    }
+    
+    /* Pricing Section */
+    .pricing-section {
+        background: #f5f5f5;
+        border-radius: 8px;
+        padding: 25px;
+        margin-top: 20px;
+    }
+    
+    .pricing-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+    
+    .pricing-inputs .form-group {
+        margin-bottom: 15px;
+    }
+    
+    .pricing-summary {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .pricing-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px dashed #e0e0e0;
+    }
+    
+    .pricing-row:last-child {
+        border-bottom: none;
+    }
+    
+    .pricing-row.total {
+        border-top: 2px solid #0288d1;
+        margin-top: 10px;
+        padding-top: 15px;
+        font-size: 18px;
+    }
+    
+    .pricing-row label {
+        color: #546e7a;
+    }
+    
+    .pricing-row span {
+        font-weight: 600;
+        color: #37474f;
+    }
+    
+    .pricing-row.total span {
+        color: #0277bd;
+        font-size: 22px;
+    }
+    
+    .btn-group {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+    
+    @media (max-width: 992px) {
+        .line-item-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .pricing-grid {
+            grid-template-columns: 1fr;
+        }
+        .line-item-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="step-indicator">
+    <div class="step">
+        <div class="step-number completed">✓</div>
+        <span>Header & Vendor</span>
+    </div>
+    <div class="step-line completed"></div>
+    <div class="step">
+        <div class="step-number active">2</div>
+        <span>Line Items & Pricing</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+        <div class="step-number inactive">3</div>
+        <span>Review & Submit</span>
+    </div>
+</div>
+
+<!-- Header Summary -->
+<div class="header-summary">
+    <h4 style="color: #0277bd; margin-bottom: 15px;">📋 PO Header Summary</h4>
+    <div class="summary-grid">
+        <div class="summary-item">
+            <label>PO Type</label>
+            <p>{{ po_header.po_type | title }}</p>
+        </div>
+        <div class="summary-item">
+            <label>Vendor</label>
+            <p>{{ po_header.vendor_code }} - {{ po_header.vendor_name }}</p>
+        </div>
+        <div class="summary-item">
+            <label>PO Date</label>
+            <p>{{ po_header.po_date }}</p>
+        </div>
+        <div class="summary-item">
+            <label>Delivery Date</label>
+            <p>{{ po_header.delivery_date }}</p>
+        </div>
+        <div class="summary-item">
+            <label>Ship-To</label>
+            <p>{{ po_header.ship_to_location }}</p>
+        </div>
+        <div class="summary-item">
+            <label>Currency</label>
+            <p>{{ po_header.currency }}</p>
+        </div>
+    </div>
+</div>
+
+<form id="poLineItemsForm" method="POST" action="/po/submit">
+    <input type="hidden" name="item_count" id="itemCount" value="0">
+    
+    <!-- Line Items -->
+    <div class="card">
+        <div class="card-header">
+            <h2>📦 Line Items</h2>
+        </div>
+        
+        <p style="color: #546e7a; margin-bottom: 20px;">
+            Select items from vendor catalog. Each item card shows quantity, price, and calculated amount.
+        </p>
+        
+        <div class="line-items-container" id="lineItemsContainer">
+            <!-- Line items will be added here -->
+        </div>
+        
+        <button type="button" class="btn-add-item" onclick="addLineItem()">
+            <span style="font-size: 20px;">+</span> Add Line Item
+        </button>
+    </div>
+    
+    <!-- Pricing & Commercial -->
+    <div class="card">
+        <div class="card-header">
+            <h2>💰 Pricing & Commercial</h2>
+        </div>
+        
+        <div class="pricing-section">
+            <div class="pricing-grid">
+                <div class="pricing-inputs">
+                    <h4 style="color: #0277bd; margin-bottom: 20px;">PO-Level Charges</h4>
+                    
+                    <div class="form-group">
+                        <label for="freight_charges">Freight & Other Charges (₹)</label>
+                        <input type="number" id="freight_charges" name="freight_charges" 
+                               class="form-control" value="0" min="0" step="0.01"
+                               onchange="calculateTotals()" oninput="calculateTotals()">
+                    </div>
+                    
+                    <div style="background: #e3f2fd; padding: 15px; border-radius: 6px; margin-top: 15px;">
+                        <p style="font-size: 12px; color: #0277bd;">
+                            <strong>💡 Note:</strong> Discounts are applied at line-item level. 
+                            Each line item has its own discount field.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="pricing-summary">
+                    <h4 style="color: #0277bd; margin-bottom: 20px;">Order Summary</h4>
+                    
+                    <div class="pricing-row">
+                        <label>Subtotal (Before Discounts)</label>
+                        <span id="subtotalDisplay">₹ 0.00</span>
+                    </div>
+                    
+                    <div class="pricing-row">
+                        <label>Total Line Discounts</label>
+                        <span id="discountDisplay" style="color: #f44336;">- ₹ 0.00</span>
+                    </div>
+                    
+                    <div class="pricing-row">
+                        <label>Subtotal after Discounts</label>
+                        <span id="subtotalAfterDiscountDisplay">₹ 0.00</span>
+                    </div>
+                    
+                    <div class="pricing-row">
+                        <label>Tax (GST)</label>
+                        <span id="taxDisplay">₹ 0.00</span>
+                    </div>
+                    
+                    <div class="pricing-row">
+                        <label>Freight & Charges</label>
+                        <span id="freightDisplay">₹ 0.00</span>
+                    </div>
+                    
+                    <div class="pricing-row total">
+                        <label><strong>Grand Total</strong></label>
+                        <span id="grandTotalDisplay">₹ 0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="btn-group">
+        <a href="/po/create" class="btn btn-secondary">← Back to Header</a>
+        <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
+            Submit Purchase Order →
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Vendor items from server
+    const vendorItems = {{ vendor_items | tojson | safe }};
+    const taxRates = {{ tax_rates | tojson }};
+    const shipToLocations = {{ ship_to_locations | tojson }};
+    const plants = {{ plants | tojson }};
+    const warehouses = {{ warehouses | tojson }};
+    
+    let lineItemIndex = 0;
+    
+    // Add initial line item on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        addLineItem();
+    });
+    
+    function addLineItem() {
+        const container = document.getElementById('lineItemsContainer');
+        const index = lineItemIndex;
+        lineItemIndex++;
+        
+        // Build item options
+        let itemOptions = '<option value="">-- Select an Item --</option>';
+        vendorItems.forEach(item => {
+            itemOptions += '<option value="' + item.item_code + '" ' +
+                'data-description="' + (item.description || '') + '" ' +
+                'data-uom="' + (item.unit_of_measurement || 'EA') + '" ' +
+                'data-price="' + (item.standard_cost || 0) + '" ' +
+                'data-tax="' + (item.tax_category || 'GST-18') + '">' +
+                item.item_code + ' - ' + (item.description || 'No description') +
+            '</option>';
+        });
+        
+        // Build tax options
+        let taxOptions = '';
+        for (const [code, rate] of Object.entries(taxRates)) {
+            taxOptions += '<option value="' + code + '">' + code + ' (' + rate + '%)</option>';
+        }
+        
+        // Build plant options
+        let plantOptions = '<option value="">-- Select Plant --</option>';
+        for (const [code, name] of Object.entries(plants)) {
+            plantOptions += '<option value="' + code + '">' + code + ' - ' + name + '</option>';
+        }
+        
+        const cardHTML = 
+            '<div class="line-item-card" id="lineItem_' + index + '" data-index="' + index + '">' +
+                '<div class="line-item-header">' +
+                    '<span class="line-number-badge">Line Item #<span class="line-num">' + (index + 1) + '</span></span>' +
+                    '<div style="display: flex; align-items: center; gap: 15px;">' +
+                        '<div class="line-amount-display" id="lineAmount_' + index + '">₹ 0.00</div>' +
+                        '<button type="button" class="btn-remove-line" onclick="removeLineItem(' + index + ')">' +
+                            '✕ Remove' +
+                        '</button>' +
+                    '</div>' +
+                '</div>' +
+                
+                '<div class="line-item-grid">' +
+                    '<div class="form-group">' +
+                        '<label>Item *</label>' +
+                        '<select name="item_code_' + index + '" id="itemSelect_' + index + '" ' +
+                                'onchange="onItemSelect(' + index + ')" required>' +
+                            itemOptions +
+                        '</select>' +
+                        '<input type="hidden" name="item_description_' + index + '" id="itemDesc_' + index + '">' +
+                    '</div>' +
+                    
+                    '<div class="form-group">' +
+                        '<label>Quantity *</label>' +
+                        '<input type="number" name="quantity_' + index + '" id="qty_' + index + '" ' +
+                               'min="1" value="1" step="1" ' +
+                               'onchange="calculateLineAmount(' + index + ')" ' +
+                               'oninput="calculateLineAmount(' + index + ')" required>' +
+                    '</div>' +
+                    
+                    '<div class="form-group">' +
+                        '<label>Unit of Measure</label>' +
+                        '<input type="text" name="uom_' + index + '" id="uom_' + index + '" readonly placeholder="Auto">' +
+                    '</div>' +
+                    
+                    '<div class="form-group">' +
+                        '<label>Unit Price (₹) *</label>' +
+                        '<input type="number" name="unit_price_' + index + '" id="price_' + index + '" ' +
+                               'min="0.01" step="0.01" value="0" ' +
+                               'onchange="calculateLineAmount(' + index + ')" ' +
+                               'oninput="calculateLineAmount(' + index + ')" required>' +
+                    '</div>' +
+                    
+                    '<div class="form-group">' +
+                        '<label>Discount (%)</label>' +
+                        '<input type="number" name="discount_percent_' + index + '" id="discount_' + index + '" ' +
+                               'min="0" max="100" step="0.5" value="0" ' +
+                               'onchange="calculateLineAmount(' + index + ')" ' +
+                               'oninput="calculateLineAmount(' + index + ')">' +
+                    '</div>' +
+                    
+                    '<div class="form-group">' +
+                        '<label>Tax Category</label>' +
+                        '<select name="tax_category_' + index + '" id="tax_' + index + '" ' +
+                                'onchange="calculateLineAmount(' + index + ')">' +
+                            taxOptions +
+                        '</select>' +
+                    '</div>' +
+                '</div>' +
+                
+                '<!-- Plant & Warehouse Row -->' +
+                '<div class="line-item-grid-row2">' +
+                    '<div class="form-group">' +
+                        '<label>Plant *</label>' +
+                        '<select name="plant_' + index + '" id="plant_' + index + '" ' +
+                                'onchange="onPlantSelect(' + index + ')" required>' +
+                            plantOptions +
+                        '</select>' +
+                    '</div>' +
+                    
+                    '<div class="form-group">' +
+                        '<label>Warehouse *</label>' +
+                        '<select name="warehouse_' + index + '" id="warehouse_' + index + '" required disabled>' +
+                            '<option value="">-- Select Plant First --</option>' +
+                        '</select>' +
+                    '</div>' +
+                    
+                    '<div class="form-group">' +
+                        '<label>Line Delivery Date</label>' +
+                        '<input type="date" name="line_delivery_date_' + index + '" id="lineDeliveryDate_' + index + '" ' +
+                               'value="' + '{{ po_header.delivery_date }}' + '">' +
+                    '</div>' +
+                    
+                    '<div class="form-group">' +
+                        '<label style="visibility: hidden;">Info</label>' +
+                        '<div style="background: #e3f2fd; padding: 8px 12px; border-radius: 6px; font-size: 12px; color: #0277bd;">' +
+                            '📍 Plant & Warehouse for inventory tracking' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+                
+                '<!-- Schedule Lines Section -->' +
+                '<div class="schedule-lines-section" id="scheduleSection_' + index + '">' +
+                    '<div class="schedule-lines-header">' +
+                        '<h5>📅 Schedule Lines (Split Deliveries)</h5>' +
+                        '<button type="button" class="btn-add-schedule" onclick="addScheduleLine(' + index + ')">' +
+                            '+ Add Schedule Line' +
+                        '</button>' +
+                    '</div>' +
+                    '<input type="hidden" name="schedule_count_' + index + '" id="scheduleCount_' + index + '" value="0">' +
+                    '<div id="scheduleLinesContainer_' + index + '">' +
+                        '<table class="schedule-lines-table">' +
+                            '<thead>' +
+                                '<tr>' +
+                                    '<th style="width: 80px;">Schedule #</th>' +
+                                    '<th style="width: 150px;">Delivery Date</th>' +
+                                    '<th style="width: 120px;">Quantity</th>' +
+                                    '<th style="width: 80px;">Action</th>' +
+                                '</tr>' +
+                            '</thead>' +
+                            '<tbody id="scheduleBody_' + index + '">' +
+                                '<!-- Schedule lines will be added here -->' +
+                            '</tbody>' +
+                        '</table>' +
+                    '</div>' +
+                    '<div class="schedule-summary" id="scheduleSummary_' + index + '">' +
+                        '<span>No schedule lines added. Total quantity will be delivered on Line Delivery Date.</span>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        
+        container.insertAdjacentHTML('beforeend', cardHTML);
+        document.getElementById('itemCount').value = lineItemIndex;
+        updateSubmitButton();
+    }
+    
+    function removeLineItem(index) {
+        const card = document.getElementById('lineItem_' + index);
+        if (card) {
+            card.remove();
+            updateLineNumbers();
+            calculateTotals();
+            updateSubmitButton();
+        }
+    }
+    
+    function updateLineNumbers() {
+        const cards = document.querySelectorAll('.line-item-card');
+        cards.forEach(function(card, i) {
+            card.querySelector('.line-num').textContent = i + 1;
+        });
+    }
+    
+    function updateSubmitButton() {
+        const cards = document.querySelectorAll('.line-item-card');
+        let hasValidItem = false;
+        let allItemsValid = true;
+        
+        cards.forEach(function(card) {
+            const index = card.dataset.index;
+            const itemSelect = document.getElementById('itemSelect_' + index);
+            const plantSelect = document.getElementById('plant_' + index);
+            const warehouseSelect = document.getElementById('warehouse_' + index);
+            
+            if (itemSelect && itemSelect.value) {
+                hasValidItem = true;
+                // Check if plant and warehouse are selected for items with values
+                if (!plantSelect || !plantSelect.value || !warehouseSelect || !warehouseSelect.value) {
+                    allItemsValid = false;
+                }
+            }
+        });
+        
+        document.getElementById('submitBtn').disabled = !(hasValidItem && allItemsValid);
+    }
+    
+    function onItemSelect(index) {
+        const select = document.getElementById('itemSelect_' + index);
+        const option = select.selectedOptions[0];
+        const card = document.getElementById('lineItem_' + index);
+        
+        if (option && option.value) {
+            // Fill in item details
+            document.getElementById('itemDesc_' + index).value = option.dataset.description || '';
+            document.getElementById('uom_' + index).value = option.dataset.uom || 'EA';
+            document.getElementById('price_' + index).value = option.dataset.price || 0;
+            document.getElementById('tax_' + index).value = option.dataset.tax || 'GST-18';
+            
+            // Mark card as having item
+            card.classList.add('has-item');
+            
+            calculateLineAmount(index);
+        } else {
+            card.classList.remove('has-item');
+            document.getElementById('lineAmount_' + index).textContent = '₹ 0.00';
+        }
+        
+        updateSubmitButton();
+    }
+    
+    function calculateLineAmount(index) {
+        const qty = parseFloat(document.getElementById('qty_' + index).value) || 0;
+        const price = parseFloat(document.getElementById('price_' + index).value) || 0;
+        const discountPercent = parseFloat(document.getElementById('discount_' + index).value) || 0;
+        const taxCode = document.getElementById('tax_' + index).value;
+        const taxRate = taxRates[taxCode] || 0;
+        
+        // Calculate with line-level discount
+        const baseAmount = qty * price;
+        const discountAmount = baseAmount * (discountPercent / 100);
+        const amountAfterDiscount = baseAmount - discountAmount;
+        const taxAmount = amountAfterDiscount * (taxRate / 100);
+        const lineTotal = amountAfterDiscount + taxAmount;
+        
+        document.getElementById('lineAmount_' + index).textContent = formatCurrency(lineTotal);
+        
+        // Re-validate schedule lines when quantity changes
+        validateScheduleLines(index);
+        
+        calculateTotals();
+    }
+    
+    function calculateTotals() {
+        let subtotal = 0;
+        let totalDiscount = 0;
+        let totalTax = 0;
+        
+        document.querySelectorAll('.line-item-card').forEach(function(card) {
+            const index = card.dataset.index;
+            const itemSelect = document.getElementById('itemSelect_' + index);
+            
+            // Only calculate if item is selected
+            if (itemSelect && itemSelect.value) {
+                const qty = parseFloat(document.getElementById('qty_' + index).value) || 0;
+                const price = parseFloat(document.getElementById('price_' + index).value) || 0;
+                const discountPercent = parseFloat(document.getElementById('discount_' + index).value) || 0;
+                const taxCode = document.getElementById('tax_' + index).value;
+                const taxRate = taxRates[taxCode] || 0;
+                
+                const lineBaseAmount = qty * price;
+                const lineDiscountAmount = lineBaseAmount * (discountPercent / 100);
+                const lineAmountAfterDiscount = lineBaseAmount - lineDiscountAmount;
+                const lineTax = lineAmountAfterDiscount * (taxRate / 100);
+                
+                subtotal += lineBaseAmount;
+                totalDiscount += lineDiscountAmount;
+                totalTax += lineTax;
+            }
+        });
+        
+        const freightCharges = parseFloat(document.getElementById('freight_charges').value) || 0;
+        
+        const subtotalAfterDiscount = subtotal - totalDiscount;
+        const grandTotal = subtotalAfterDiscount + totalTax + freightCharges;
+        
+        // Update display
+        document.getElementById('subtotalDisplay').textContent = formatCurrency(subtotal);
+        document.getElementById('discountDisplay').textContent = '- ' + formatCurrency(totalDiscount);
+        document.getElementById('subtotalAfterDiscountDisplay').textContent = formatCurrency(subtotalAfterDiscount);
+        document.getElementById('taxDisplay').textContent = formatCurrency(totalTax);
+        document.getElementById('freightDisplay').textContent = formatCurrency(freightCharges);
+        document.getElementById('grandTotalDisplay').textContent = formatCurrency(grandTotal);
+    }
+    
+    function onPlantSelect(index) {
+        const plantSelect = document.getElementById('plant_' + index);
+        const warehouseSelect = document.getElementById('warehouse_' + index);
+        const selectedPlant = plantSelect.value;
+        
+        // Clear and reset warehouse dropdown
+        warehouseSelect.innerHTML = '';
+        
+        if (!selectedPlant) {
+            warehouseSelect.innerHTML = '<option value="">-- Select Plant First --</option>';
+            warehouseSelect.disabled = true;
+            updateSubmitButton();
+            return;
+        }
+        
+        // Get warehouses for the selected plant
+        const plantWarehouses = warehouses[selectedPlant] || {};
+        
+        // Build warehouse options
+        let warehouseOptions = '<option value="">-- Select Warehouse --</option>';
+        for (const [code, name] of Object.entries(plantWarehouses)) {
+            warehouseOptions += '<option value="' + code + '">' + code + ' - ' + name + '</option>';
+        }
+        
+        warehouseSelect.innerHTML = warehouseOptions;
+        warehouseSelect.disabled = false;
+        
+        // Add change listener to warehouse for updating submit button
+        warehouseSelect.onchange = function() {
+            updateSubmitButton();
+        };
+        
+        // If only one warehouse, auto-select it
+        const warehouseKeys = Object.keys(plantWarehouses);
+        if (warehouseKeys.length === 1) {
+            warehouseSelect.value = warehouseKeys[0];
+        }
+        
+        updateSubmitButton();
+    }
+    
+    // Schedule Lines Management
+    const scheduleLineIndexes = {};  // Track schedule line indexes per item
+    
+    function addScheduleLine(itemIndex) {
+        if (!scheduleLineIndexes[itemIndex]) {
+            scheduleLineIndexes[itemIndex] = 0;
+        }
+        
+        const scheduleIndex = scheduleLineIndexes[itemIndex];
+        scheduleLineIndexes[itemIndex]++;
+        
+        const scheduleBody = document.getElementById('scheduleBody_' + itemIndex);
+        const scheduleLineNumber = String(scheduleBody.querySelectorAll('tr').length + 1).padStart(4, '0');
+        const defaultDate = document.getElementById('lineDeliveryDate_' + itemIndex).value || '{{ po_header.delivery_date }}';
+        
+        const rowHTML = 
+            '<tr id="scheduleLine_' + itemIndex + '_' + scheduleIndex + '" data-schedule-index="' + scheduleIndex + '">' +
+                '<td>' +
+                    '<span style="font-weight: 600; color: #f57c00;">' + scheduleLineNumber + '</span>' +
+                '</td>' +
+                '<td>' +
+                    '<input type="date" name="schedule_date_' + itemIndex + '_' + scheduleIndex + '" ' +
+                           'id="scheduleDate_' + itemIndex + '_' + scheduleIndex + '" ' +
+                           'value="' + defaultDate + '" required ' +
+                           'onchange="validateScheduleLines(' + itemIndex + ')">' +
+                '</td>' +
+                '<td>' +
+                    '<input type="number" name="schedule_qty_' + itemIndex + '_' + scheduleIndex + '" ' +
+                           'id="scheduleQty_' + itemIndex + '_' + scheduleIndex + '" ' +
+                           'min="0.01" step="0.01" value="1" required ' +
+                           'onchange="validateScheduleLines(' + itemIndex + ')" ' +
+                           'oninput="validateScheduleLines(' + itemIndex + ')">' +
+                '</td>' +
+                '<td>' +
+                    '<button type="button" class="btn-remove-schedule" ' +
+                            'onclick="removeScheduleLine(' + itemIndex + ', ' + scheduleIndex + ')">' +
+                        '✕' +
+                    '</button>' +
+                '</td>' +
+            '</tr>';
+        
+        scheduleBody.insertAdjacentHTML('beforeend', rowHTML);
+        updateScheduleCount(itemIndex);
+        validateScheduleLines(itemIndex);
+    }
+    
+    function removeScheduleLine(itemIndex, scheduleIndex) {
+        const row = document.getElementById('scheduleLine_' + itemIndex + '_' + scheduleIndex);
+        if (row) {
+            row.remove();
+            updateScheduleLineNumbers(itemIndex);
+            updateScheduleCount(itemIndex);
+            validateScheduleLines(itemIndex);
+        }
+    }
+    
+    function updateScheduleLineNumbers(itemIndex) {
+        const scheduleBody = document.getElementById('scheduleBody_' + itemIndex);
+        const rows = scheduleBody.querySelectorAll('tr');
+        rows.forEach(function(row, i) {
+            const numSpan = row.querySelector('td:first-child span');
+            if (numSpan) {
+                numSpan.textContent = String(i + 1).padStart(4, '0');
+            }
+        });
+    }
+    
+    function updateScheduleCount(itemIndex) {
+        const scheduleBody = document.getElementById('scheduleBody_' + itemIndex);
+        const rowCount = scheduleBody.querySelectorAll('tr').length;
+        document.getElementById('scheduleCount_' + itemIndex).value = rowCount;
+    }
+    
+    function validateScheduleLines(itemIndex) {
+        const scheduleBody = document.getElementById('scheduleBody_' + itemIndex);
+        const rows = scheduleBody.querySelectorAll('tr');
+        const summaryDiv = document.getElementById('scheduleSummary_' + itemIndex);
+        const itemQty = parseFloat(document.getElementById('qty_' + itemIndex).value) || 0;
+        const uom = document.getElementById('uom_' + itemIndex).value || 'EA';
+        
+        if (rows.length === 0) {
+            summaryDiv.className = 'schedule-summary';
+            summaryDiv.innerHTML = '<span>No schedule lines added. Total quantity will be delivered on Line Delivery Date.</span>';
+            return true;
+        }
+        
+        let totalScheduleQty = 0;
+        rows.forEach(function(row) {
+            const scheduleIndex = row.dataset.scheduleIndex;
+            const qtyInput = document.getElementById('scheduleQty_' + itemIndex + '_' + scheduleIndex);
+            if (qtyInput) {
+                totalScheduleQty += parseFloat(qtyInput.value) || 0;
+            }
+        });
+        
+        const isValid = Math.abs(totalScheduleQty - itemQty) < 0.001;
+        
+        if (isValid) {
+            summaryDiv.className = 'schedule-summary valid';
+            summaryDiv.innerHTML = 
+                '<span>✓ Schedule Total: ' + totalScheduleQty.toFixed(2) + ' ' + uom + '</span>' +
+                '<span>Item Qty: ' + itemQty.toFixed(2) + ' ' + uom + ' ✓</span>';
+        } else {
+            summaryDiv.className = 'schedule-summary error';
+            const diff = (itemQty - totalScheduleQty).toFixed(2);
+            summaryDiv.innerHTML = 
+                '<span>⚠ Schedule Total: ' + totalScheduleQty.toFixed(2) + ' ' + uom + '</span>' +
+                '<span>Item Qty: ' + itemQty.toFixed(2) + ' ' + uom + ' (Diff: ' + diff + ')</span>';
+        }
+        
+        return isValid;
+    }
+    
+    function formatCurrency(amount) {
+        return '₹ ' + amount.toLocaleString('en-IN', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ po_data.po_number }} - Purchase Order</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #333;
+            background: white;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+        }
+        
+        /* Header */
+        .po-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 3px solid #0277bd;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .company-info h1 {
+            color: #0277bd;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .company-info p {
+            color: #666;
+            font-size: 11px;
+        }
+        
+        .po-info {
+            text-align: right;
+        }
+        
+        .po-info h2 {
+            color: #0277bd;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .po-info .po-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .po-info .po-date {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* Sections */
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            background: #f5f5f5;
+            padding: 8px 12px;
+            font-weight: bold;
+            color: #0277bd;
+            border-left: 4px solid #0277bd;
+            margin-bottom: 15px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .info-box {
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        
+        .info-box h4 {
+            color: #0277bd;
+            margin-bottom: 10px;
+            font-size: 13px;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 5px;
+        }
+        
+        .info-box p {
+            margin-bottom: 5px;
+        }
+        
+        .info-box label {
+            color: #666;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+        
+        /* Table */
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .items-table th {
+            background: #0277bd;
+            color: white;
+            padding: 10px 8px;
+            text-align: left;
+            font-size: 11px;
+        }
+        
+        .items-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 11px;
+        }
+        
+        .items-table tr:nth-child(even) {
+            background: #fafafa;
+        }
+        
+        .items-table .amount {
+            text-align: right;
+        }
+        
+        /* Pricing */
+        .pricing-section {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        .pricing-box {
+            width: 300px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+        }
+        
+        .pricing-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .pricing-row:last-child {
+            border-bottom: none;
+        }
+        
+        .pricing-row.total {
+            background: #e3f2fd;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .pricing-row.total span {
+            color: #0277bd;
+        }
+        
+        /* Footer */
+        .po-footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .signatures {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 30px;
+            margin-top: 50px;
+        }
+        
+        .signature-box {
+            text-align: center;
+        }
+        
+        .signature-line {
+            border-top: 1px solid #333;
+            margin-top: 40px;
+            padding-top: 10px;
+        }
+        
+        .terms {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+            font-size: 10px;
+        }
+        
+        .terms h5 {
+            margin-bottom: 10px;
+            color: #0277bd;
+        }
+        
+        .terms ul {
+            padding-left: 20px;
+        }
+        
+        .print-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #0277bd;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        @media print {
+            .print-button {
+                display: none;
+            }
+            body {
+                padding: 0;
+            }
+            .container {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="print-button" onclick="window.print()">🖨️ Print / Save PDF</button>
+    
+    <div class="container">
+        <!-- Header -->
+        <div class="po-header">
+            <div class="company-info">
+                <h1>💧 Nandu Aqua Pvt Ltd</h1>
+                <p>Plot 123, Peenya Industrial Area</p>
+                <p>Bengaluru, Karnataka - 560058, India</p>
+                <p>GSTIN: 29AABCN1234F1Z5</p>
+                <p>Email: purchase@nanduaqua.com | Tel: +91 80 1234 5678</p>
+            </div>
+            <div class="po-info">
+                <h2>PURCHASE ORDER</h2>
+                <div class="po-number">{{ po_data.po_number }}</div>
+                <div class="po-date">Date: {{ po_data.header.po_date }}</div>
+                <div class="po-date">Type: {{ po_data.po_type_description }}</div>
+            </div>
+        </div>
+        
+        <!-- Vendor & Delivery Info -->
+        <div class="section">
+            <div class="info-grid">
+                <div class="info-box">
+                    <h4>🏢 VENDOR (Corporate Address)</h4>
+                    <p><strong>{{ po_data.vendor.vendor_name }}</strong></p>
+                    <p>Code: {{ po_data.vendor.vendor_code }}</p>
+                    {% if po_data.vendor.corporate_address %}
+                    <p>{{ po_data.vendor.corporate_address.street }}</p>
+                    <p>{{ po_data.vendor.corporate_address.city }}, {{ po_data.vendor.corporate_address.state }} - {{ po_data.vendor.corporate_address.postal_code }}</p>
+                    <p>{{ po_data.vendor.corporate_address.country }}</p>
+                    {% elif po_data.vendor.address %}
+                    <p>{{ po_data.vendor.address.street }}</p>
+                    <p>{{ po_data.vendor.address.city }}, {{ po_data.vendor.address.state }} - {{ po_data.vendor.address.postal_code }}</p>
+                    <p>{{ po_data.vendor.address.country }}</p>
+                    {% endif %}
+                    <p>GSTIN: {{ po_data.vendor.tax_registration.gstin if po_data.vendor.tax_registration else 'N/A' }}</p>
+                </div>
+                
+                <div class="info-box">
+                    <h4>📦 SHIP FROM (Vendor Shipment Address)</h4>
+                    <p><strong>{{ po_data.vendor.vendor_name }}</strong></p>
+                    {% if po_data.vendor.shipment_address %}
+                    <p>{{ po_data.vendor.shipment_address.street }}</p>
+                    <p>{{ po_data.vendor.shipment_address.city }}, {{ po_data.vendor.shipment_address.state }} - {{ po_data.vendor.shipment_address.postal_code }}</p>
+                    <p>{{ po_data.vendor.shipment_address.country }}</p>
+                    {% elif po_data.vendor.address %}
+                    <p>{{ po_data.vendor.address.street }}</p>
+                    <p>{{ po_data.vendor.address.city }}, {{ po_data.vendor.address.state }} - {{ po_data.vendor.address.postal_code }}</p>
+                    <p>{{ po_data.vendor.address.country }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="info-grid" style="margin-top: 15px;">
+                <div class="info-box">
+                    <h4>🏭 SHIP TO</h4>
+                    <p><strong>Nandu Aqua Pvt Ltd</strong></p>
+                    <p>{{ po_data.header.ship_to_location }}</p>
+                    <p>{{ po_data.header.ship_to_description }}</p>
+                    <p>Bengaluru, Karnataka, India</p>
+                    <p><label>Delivery Date:</label> {{ po_data.header.delivery_date }}</p>
+                </div>
+                
+                <div class="info-box">
+                    <h4>📋 ORDER DETAILS</h4>
+                    <p><label>Payment Terms:</label> <strong>{{ po_data.vendor.payment_terms }}</strong></p>
+                    <p><label>Currency:</label> <strong>{{ po_data.currency }}</strong></p>
+                    <p><label>Reference:</label> <strong>{{ po_data.header.reference_type or '-' }} {{ po_data.header.reference_number or '' }}</strong></p>
+                    <p><label>Validity:</label> <strong>{{ po_data.header.validity_period or 30 }} Days</strong></p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Line Items -->
+        <div class="section">
+            <div class="section-title">ORDER ITEMS</div>
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th style="width: 25px;">#</th>
+                        <th style="width: 90px;">Item Code</th>
+                        <th>Description</th>
+                        <th style="width: 40px;">Qty</th>
+                        <th style="width: 35px;">UoM</th>
+                        <th style="width: 70px;" class="amount">Unit Price</th>
+                        <th style="width: 50px;">Disc%</th>
+                        <th style="width: 55px;">Tax</th>
+                        <th style="width: 70px;" class="amount">Tax Amt</th>
+                        <th style="width: 80px;" class="amount">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in po_data.line_items %}
+                    <tr>
+                        <td>{{ item.line_number }}</td>
+                        <td><strong>{{ item.item_code }}</strong></td>
+                        <td>{{ item.item_description }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.unit_of_measurement }}</td>
+                        <td class="amount">₹ {{ "%.2f"|format(item.unit_price) }}</td>
+                        <td style="color: #c62828;">{{ "%.1f"|format(item.discount_percent|default(0)) }}%</td>
+                        <td>{{ item.tax_category }}</td>
+                        <td class="amount">₹ {{ "%.2f"|format(item.tax_amount) }}</td>
+                        <td class="amount"><strong>₹ {{ "%.2f"|format(item.line_total) }}</strong></td>
+                    </tr>
+                    <tr style="background: #f9f9f9;">
+                        <td></td>
+                        <td colspan="9" style="padding: 5px 8px; font-size: 10px; color: #666;">
+                            📍 Plant: {{ item.plant or '-' }} {% if item.plant_description %}({{ item.plant_description }}){% endif %}
+                            &nbsp;|&nbsp;
+                            🏭 Warehouse: {{ item.warehouse or '-' }} {% if item.warehouse_description %}({{ item.warehouse_description }}){% endif %}
+                            {% if item.delivery_date %}&nbsp;|&nbsp; 📅 Delivery: {{ item.delivery_date }}{% endif %}
+                        </td>
+                    </tr>
+                    {% if item.schedule_lines and item.schedule_lines|length > 0 %}
+                    <tr style="background: #fff8e1;">
+                        <td></td>
+                        <td colspan="9" style="padding: 8px;">
+                            <div style="font-size: 10px; color: #f57c00; font-weight: 600; margin-bottom: 5px;">
+                                📅 Schedule Lines ({{ item.schedule_lines|length }} deliveries)
+                            </div>
+                            <table style="width: 100%; border-collapse: collapse; font-size: 10px; background: white;">
+                                <thead>
+                                    <tr style="background: #ffe082;">
+                                        <th style="padding: 4px 8px; text-align: left; color: #e65100; width: 80px;">Schedule #</th>
+                                        <th style="padding: 4px 8px; text-align: left; color: #e65100;">Delivery Date</th>
+                                        <th style="padding: 4px 8px; text-align: right; color: #e65100; width: 100px;">Quantity</th>
+                                        <th style="padding: 4px 8px; text-align: center; color: #e65100; width: 80px;">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for schedule in item.schedule_lines %}
+                                    <tr style="border-bottom: 1px solid #ffe0b2;">
+                                        <td style="padding: 4px 8px; font-weight: 600; color: #f57c00;">{{ schedule.schedule_line_number }}</td>
+                                        <td style="padding: 4px 8px;">{{ schedule.delivery_date }}</td>
+                                        <td style="padding: 4px 8px; text-align: right;">{{ schedule.quantity }} {{ item.unit_of_measurement }}</td>
+                                        <td style="padding: 4px 8px; text-align: center;">
+                                            {% if schedule.status == 'delivered' %}Delivered{% elif schedule.status == 'partial' %}Partial{% else %}Pending{% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pricing Summary -->
+        <div class="pricing-section">
+            <div class="pricing-box">
+                <div class="pricing-row">
+                    <label>Subtotal (Before Discounts)</label>
+                    <span>₹ {{ "%.2f"|format(po_data.pricing.subtotal) }}</span>
+                </div>
+                <div class="pricing-row">
+                    <label>Total Line Discounts</label>
+                    <span>- ₹ {{ "%.2f"|format(po_data.pricing.total_discount|default(po_data.pricing.discount_amount|default(0))) }}</span>
+                </div>
+                <div class="pricing-row">
+                    <label>Tax (GST)</label>
+                    <span>₹ {{ "%.2f"|format(po_data.pricing.tax_amount) }}</span>
+                </div>
+                <div class="pricing-row">
+                    <label>Freight & Charges</label>
+                    <span>₹ {{ "%.2f"|format(po_data.pricing.freight_charges) }}</span>
+                </div>
+                <div class="pricing-row total">
+                    <label>GRAND TOTAL</label>
+                    <span>₹ {{ "%.2f"|format(po_data.pricing.grand_total) }}</span>
+                </div>
+            </div>
+        </div>
+        
+        {% if po_data.header.remarks %}
+        <div class="section" style="margin-top: 20px;">
+            <div class="section-title">REMARKS</div>
+            <p style="padding: 10px;">{{ po_data.header.remarks }}</p>
+        </div>
+        {% endif %}
+        
+        <!-- Terms & Conditions -->
+        <div class="terms">
+            <h5>Terms & Conditions</h5>
+            <ul>
+                <li>Goods must be delivered to the specified location on or before the delivery date.</li>
+                <li>All goods must conform to the specifications mentioned and be accompanied by a delivery challan.</li>
+                <li>Invoice must reference this PO number for payment processing.</li>
+                <li>Payment will be made as per the agreed payment terms after receipt of goods and invoice.</li>
+                <li>Nandu Aqua reserves the right to reject goods not meeting quality standards.</li>
+            </ul>
+        </div>
+        
+        <!-- Signatures -->
+        <div class="signatures">
+            <div class="signature-box">
+                <div class="signature-line">Prepared By</div>
+            </div>
+            <div class="signature-box">
+                <div class="signature-line">Approved By</div>
+            </div>
+            <div class="signature-box">
+                <div class="signature-line">Vendor Acknowledgement</div>
+            </div>
+        </div>
+        
+        <p style="text-align: center; margin-top: 30px; color: #999; font-size: 10px;">
+            This is a computer-generated document. Generated on {{ po_data.created_at.strftime('%d-%m-%Y %H:%M') if po_data.created_at else 'N/A' }}.
+        </p>
+    </div>
+</body>
+</html>

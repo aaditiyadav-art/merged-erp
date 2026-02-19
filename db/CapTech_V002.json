@@ -1,0 +1,72 @@
+{
+  "vendor_master": {
+    "vendor_name": "CapTech Closures Pvt Ltd",
+    "vendor_code": "V002",
+    "corporate_address": {
+      "street": "14th Floor, Express Towers, Nariman Point",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "postal_code": "400021",
+      "country": "India"
+    },
+    "shipment_address": {
+      "street": "Survey No. 112, MIDC Butibori",
+      "city": "Nagpur",
+      "state": "Maharashtra",
+      "postal_code": "441122",
+      "country": "India"
+    },
+    "payment_terms": "Net 45",
+    "currency": "INR",
+    "tax_registration": {
+      "gstin": "27AABCC5678B2Z8",
+      "pan": "AABCC5678B"
+    },
+    "company_code": "NANDU01",
+    "plant_warehouse": "WH-HYD-001",
+    "purchasing_group": "PG-PKG",
+    "buyer": "Sunita Reddy"
+  },
+  "items": [
+    {
+      "item_code": "CAP-28-BLU",
+      "description": "28mm Screw Cap - Blue Color",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 0.85,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "CAP-28-WHT",
+      "description": "28mm Screw Cap - White Color",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 0.80,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "CAP-38-BLU",
+      "description": "38mm Screw Cap - Blue Color",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 1.20,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "SEAL-TAMP-28",
+      "description": "Tamper Evident Seal Ring 28mm",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 0.35,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "SEAL-TAMP-38",
+      "description": "Tamper Evident Seal Ring 38mm",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 0.45,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    }
+  ]
+}

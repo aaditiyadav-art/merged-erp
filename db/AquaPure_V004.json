@@ -1,0 +1,80 @@
+{
+  "vendor_master": {
+    "vendor_name": "AquaPure Chemicals Ltd",
+    "vendor_code": "V004",
+    "corporate_address": {
+      "street": "12-A, Jubilee Hills, Road No. 36",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "postal_code": "500033",
+      "country": "India"
+    },
+    "shipment_address": {
+      "street": "G-15, Patancheru Industrial Park",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "postal_code": "502319",
+      "country": "India"
+    },
+    "payment_terms": "Net 15",
+    "currency": "INR",
+    "tax_registration": {
+      "gstin": "36AABCA3456D4Z2",
+      "pan": "AABCA3456D"
+    },
+    "company_code": "NANDU01",
+    "plant_warehouse": "WH-HYD-001",
+    "purchasing_group": "PG-CHM",
+    "buyer": "Venkat Rao"
+  },
+  "items": [
+    {
+      "item_code": "CHM-CHLOR-50",
+      "description": "Sodium Hypochlorite 12% - 50L Drum",
+      "unit_of_measurement": "DRUM",
+      "standard_cost": 1800.00,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "CHM-OZONE-CYL",
+      "description": "Ozone Generator Cylinder Refill",
+      "unit_of_measurement": "CYL",
+      "standard_cost": 4500.00,
+      "tax_category": "GST-18",
+      "procurement_type": "non-stock"
+    },
+    {
+      "item_code": "CHM-UV-LAMP",
+      "description": "UV Sterilization Lamp 40W",
+      "unit_of_measurement": "PCS",
+      "standard_cost": 3200.00,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "CHM-ANTISCAL",
+      "description": "Antiscalant Chemical RO Grade - 25L",
+      "unit_of_measurement": "CAN",
+      "standard_cost": 5500.00,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    },
+    {
+      "item_code": "CHM-PH-BUFF",
+      "description": "pH Buffer Solution Set (4.0, 7.0, 10.0)",
+      "unit_of_measurement": "SET",
+      "standard_cost": 850.00,
+      "tax_category": "GST-18",
+      "procurement_type": "non-stock"
+    },
+    {
+      "item_code": "CHM-MINERAL",
+      "description": "Mineral Additive Concentrate - 20L",
+      "unit_of_measurement": "CAN",
+      "standard_cost": 12000.00,
+      "tax_category": "GST-18",
+      "procurement_type": "stock"
+    }
+  ]
+}
